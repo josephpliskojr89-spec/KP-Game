@@ -19219,6 +19219,81 @@ lockstep 0.12.5.
 rival act, a file's other tabs and the builder (§146).
 
 
+## §152 The pushed pages on a monitor (SHIPPED v0.12.6 — the owner's ruling, §146: the screens)
+
+The seventh and last piece of the move to PC. What §146 planned is
+built: the frame, the desktop app, and every screen laid out for a
+monitor.
+
+**The pushed pages stay in one column, at reading width.** Each was
+looked at on two careers two years in, at 1440 px. A release's results,
+the company's page and a rival act's page are 1,343 to 1,539 px, short
+pages read from the top down. The builder is one screen, 900 px. A
+file's tabs run 957 to 1,492 px, and History 2,658. History is a
+timeline: in two columns it would read down and then up again, so it
+keeps one.
+
+**A date sits on one line.** Every dated row in the game had its date
+in a 62 px column, the phone's, and every date broke in two: "NOV · WK"
+over "2 · Y1". That is History, the Career tab, who she is becoming, up
+close, the Record's lists, a group's record, the company's page and the
+save slots. The column is 6.5rem now, 104 px at 16 px type and 112 at
+1440, and a date holds one line out to year thirty. "before your time",
+the widest tag, breaks between its words. A letter keeps its 73 px
+start: its tag is a word, not a date, and the column was never its.
+
+On History a row is 47 px where it was 57. On two careers the tab is
+2,316 and 2,402 px where it was 2,658 and 2,670, and Career 909 and
+1,100 where it was 957 and 1,138. The Record runs about 3% longer,
+6,674 and 6,819 px where it was 6,469 and 6,600: its words' column is
+45 px narrower, and its rows run three or four lines. They hold about
+85 characters a line, a comfortable measure.
+
+**The dates in the cards stand in the same column.** On The person,
+"Where she has been" and "The ledger between you" wrote their dates
+into the text. The chapters' date had no style at all, so "before you"
+ran into "From Daegu", and the ledger read "Jan · Wk 1 · Y3 — a
+sit-down the company arranged". Each is a dated line now: the date in
+the rows' small capitals and column, the words beside it.
+
+**The evaluators' words start under their head.** On The file, "In
+their words" stood 84 px in, past an empty column. The quotes once sat
+under a row naming each domain, and those rows moved to the Profile
+tab's evaluations. The quotes start at the text edge now, with even
+room above and below; the tab is 40 px longer for it.
+
+The engine is untouched but for its version.
+
+**Assumptions the owner may overrule.**
+
+- *The pushed pages keep reading width.* None of them is long enough,
+  or made of parts that stand apart, to gain from columns.
+- *One rule for every date.* The wider column costs the Record 3% of
+  its length. A date read whole, the same way on every page, was put
+  ahead of that.
+
+**Checked.** The battery's suites read the pages' words and needed no
+change. `test/e2e_mail.js` held the phone's rule on purpose, a date in
+two lines in a 62 px column; it now holds the new one at six widths:
+the other mail rows have the 104 px column, what they tag starts 115 px
+in, a date sits on one line out to year thirty (a year-thirty date is
+added to the rows it measures), and every real date on the company's
+page and a file sits on one line. It runs 43 checks where it ran 41.
+`test/e2e_pages.js` grows to 39 with a file's tabs at five widths:
+every date on History, Career and The person on one line, in the one
+6.5rem column in a row or in a card, what it dates starting the same
+distance after it, a card's date in the rows' small capitals, the
+evaluators' words under their head, no tab scrolling sideways.
+Broken on purpose five ways in scratch copies (the 62 px column back,
+the cards' dates without their style, the ledger's old line, the
+chapters' old line, the quotes' empty column) it failed each by name;
+the column's break failed the mail test too.
+Battery 158/158, soak 40 clean, e2e 137, 28, 43, 26, 28, 34, 39 and 33, lockstep 0.12.6.
+
+**The move to PC is done**, in seven pieces from v0.12.0 to v0.12.6.
+The directive's queue resumes where it stood: first the Record tab's
+titles and the quotation marks (§146), built again from their notes.
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -24103,6 +24178,19 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 33 and
 > 33, lockstep 0.12.5.
 > Rode to main. Next piece: the pushed pages on a monitor.
+
+> **0.12.6 — the pushed pages on a monitor.** The last piece of the
+> move to PC (§146). §152: the pushed pages keep one column at reading
+> width. A date sits on one line: every dated row's column is 6.5rem
+> where it was the phone's 62 px, and History is 2,316 px where it was
+> 2,658. The dates in the person tab's cards stand in the same column,
+> and the evaluators' words start under their head. The Record runs 3%
+> longer for its narrower words. The engine is untouched but for its
+> version.
+> The mail test moves to the new rule (43); the pages test grows to 39;
+> five breaks caught by name.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 43, 26, 28, 34, 39 and 33, lockstep 0.12.6.
+> Rode to main. The move to PC is done; the directive's queue resumes.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

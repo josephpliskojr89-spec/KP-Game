@@ -240,11 +240,15 @@ body.in-game #screen { margin-left: var(--side-w); padding: calc(var(--top-h) + 
   display: flex; gap: .6875rem; padding: 12px 16px; border-bottom: 1px solid var(--line);
   font-size: .86rem; line-height: 1.45; color: var(--ink);
 }
-.mail .m-tag {
+.mail .m-tag, .dline .m-tag {
   flex: none; margin-top: 2px;
   font-size: .58rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--ink-faint); width: 3.875rem;
+  color: var(--ink-faint); width: 6.5rem;
 }
+/* a dated line inside a card (v0.12.6, §152): the date in the same column
+   and type as a dated mail row, and the line beside it */
+.dline { display: flex; gap: .6875rem; align-items: baseline; padding: 3px 0; }
+.dline .m-tag { margin-top: 0; }
 .mail.urgent .m-tag { color: var(--magenta); }
 .mail.unread { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .mail .m-week { display: block; font-size: .62rem; color: var(--ink-faint); margin-top: 4px; }
@@ -263,10 +267,12 @@ body.in-game #screen { margin-left: var(--side-w); padding: calc(var(--top-h) + 
 /* a letter of several lines: each after the first on its own, a little apart (v0.11.46, §139) */
 .mail .m-line { display: block; margin-top: 7px; }
 /* a letter's tag is one word (v0.11.33, §125). The letter starts 4.5625rem in
-   (73 px at 16 px type), as on every mail row. A word that would come within
-   .25rem of it takes the line, whole, and the letter starts under it, in its
-   own column. Since v0.12.0 (§146) the type grows with the screen, so the
-   columns are in rem and grow with it: a tag sits the same way at every width. */
+   (73 px at 16 px type). A word that would come within .25rem of it takes the
+   line, whole, and the letter starts under it, in its own column. Every other
+   mail row carries a date, a year, a record or a save slot; since v0.12.6
+   (§152) its tag has a 6.5rem column, so a date sits on one line. Since
+   v0.12.0 (§146) the type grows with the screen, so the columns are in rem
+   and grow with it: a tag sits the same way at every width. */
 .mail.letter { flex-wrap: wrap; gap: 0 .25rem; }
 .mail.letter .m-tag { width: auto; }
 .mail.letter > div { flex-basis: calc(100% - 4.5625rem); margin-left: auto; }
@@ -353,7 +359,7 @@ button.rh:hover, .rh.on { color: var(--ink); }
   display: flex; align-items: baseline; gap: 10px; padding: 10px 16px 2px;
 }
 .domain-row .dm-name { width: 74px; flex: none; font-size: .68rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim); }
-.domain-quote { padding: 2px 16px 10px 100px; font-size: .86rem; line-height: 1.4; font-style: italic; color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.domain-quote { padding: 10px 16px; font-size: .86rem; line-height: 1.4; font-style: italic; color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
 .domain-quote .q-who { font-style: normal; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); display: block; margin-top: 4px; }
 
 /* segmented control. A strip of tabs never runs off (v0.11.34, §126): when

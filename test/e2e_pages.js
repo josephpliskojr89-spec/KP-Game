@@ -27,6 +27,15 @@
    - Offers, short, reads in one column;
    - no page scrolls sideways.
 
+   A file's tabs (v0.12.6, §152)
+   - every date on History, Career and The person sits on one line, in one
+     6.5rem column, in a row or in a card, and what it dates starts the
+     same distance after it;
+   - a date in a card wears the same small capitals as a row's;
+   - the evaluators' words on The file start under their head, with no
+     empty column before them;
+   - no tab scrolls sideways.
+
    Layout cannot be checked in the DOM stub: this is the repo's guard on the
    stylesheet for these pages. It runs every check and names each one that
    fails.
@@ -177,6 +186,51 @@ async function main() {
   cols(content, 'Content');
   all(content, c => c.left[0] !== 'The official account' || !/^(The archive|The personal channels)$/.test(c.right[0] || ''), 'the account and its menu at the left, the archive or the channels at the right, each under its own head');
   all(offers, o => o.wide, 'Offers reads in one column');
+
+  // ---- a file's tabs (v0.12.6, §152) ----
+  const dated = [], quotes = [];
+  const fileTab = tab => page.evaluate(tab => { const A = KP.App; A.dossierTab = tab; A.render(); scrollTo(0, 0); }, tab);
+  await page.evaluate(() => {
+    const s = KP.App.state;
+    const p = s.roster.map(id => s.people[id]).sort((a, b) => (b.history || []).length - (a.history || []).length)[0];
+    // one line of the ledger between you, if the weeks have not written one yet
+    if (!(p.directed || []).length) p.directed = [{ week: s.week, kind: Object.keys(KP.C.LEDGER.KINDS)[0] }];
+    KP.App.view = { type: 'dossier', id: p.id };
+  });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const tab of ['history', 'career', 'person']) {
+      await fileTab(tab);
+      (await page.evaluate(tab => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return Array.from(document.querySelectorAll('#screen .mail .m-tag, #screen .dline .m-tag')).map(t => {
+          const r = document.createRange(); r.selectNodeContents(t);
+          const rects = Array.from(r.getClientRects()).filter(q => q.width > 0);
+          const next = t.nextElementSibling, cs = getComputedStyle(t), tb = t.getBoundingClientRect();
+          return { tab, row: t.parentNode.className, tag: t.textContent, lines: new Set(rects.map(q => Math.round(q.top))).size,
+            box: tb.width / rem, start: next ? (next.getBoundingClientRect().left - tb.left) / rem : null,
+            caps: cs.textTransform, size: parseFloat(cs.fontSize) / rem };
+        });
+      }, tab)).forEach(r => dated.push(Object.assign({ width }, r)));
+      over.push({ width, page: 'the file, ' + tab, over: await sideways() });
+    }
+    await fileTab('notes');
+    quotes.push(Object.assign({ width }, await page.evaluate(() => {
+      const left = el => { const r = document.createRange(); r.selectNodeContents(el); const q = Array.from(r.getClientRects()).filter(x => x.width > 0)[0]; return q ? q.left : null; };
+      const head = Array.from(document.querySelectorAll('#screen .kicker')).find(k => k.textContent.trim() === 'In their words');
+      const qs = Array.from(document.querySelectorAll('#screen .domain-quote'));
+      return { n: qs.length, indent: qs.length && head ? Math.max(...qs.map(q => Math.abs(left(q) - left(head)))) : null };
+    })));
+    over.push({ width, page: 'the file, notes', over: await sideways() });
+  }
+  const dates = dated.filter(r => r.tag.includes('·'));
+  ok(dates.some(r => r.tab === 'history' && /mail/.test(r.row)) && dates.some(r => r.tab === 'person' && /dline/.test(r.row)) && dated.some(r => r.tab === 'person' && /dline/.test(r.row) && !r.tag.includes('·')),
+    'History lists dated rows; The person has dated lines in its cards, the chapters and the ledger (' + dates.length + ' dates)');
+  all(dates, r => r.lines !== 1, 'every date on a file’s tabs sits on one line');
+  all(dated, r => Math.abs(r.box - 6.5) > 0.05, 'every date stands in the same 6.5rem column, in a row or in a card');
+  all(dated, r => r.start == null || Math.abs(r.start - 7.1875) > 0.05, 'what each date tags starts the same distance after it');
+  all(dated, r => r.caps !== 'uppercase' || Math.abs(r.size - 0.58) > 0.01, 'a date in a card wears the same small capitals as a row’s');
+  all(quotes, q => q.n !== 5 || q.indent == null || q.indent > EPS, 'the five evaluators’ words on The file start under their head, with no empty column before them');
 
   all(over, o => o.over > 0, 'the page never scrolls sideways');
   ok(pageErrors.length === 0, 'no page errors (' + pageErrors.slice(0, 3).join(' | ') + ')');

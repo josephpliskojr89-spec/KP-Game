@@ -9,8 +9,10 @@
      width less those 73 px;
    - a tag up to 69 px wide stands beside its letter; a wider one takes the
      line, whole, and the letter starts directly under it, in its own column;
-   - the mail rows that carry a date, a year, a record or a save slot keep
-     the 62 px column they had.
+   - the mail rows that carry a date, a year, a record or a save slot have
+     a 104 px column, and what they tag starts 115 px in. A date sits on one
+     line there, out to year thirty; it took two in the 62 px column the
+     phone layout gave it (v0.12.6, §152).
 
    Every size here is at 16 px type. Since v0.12.0 the type grows with the
    screen, and the columns are in rem, so each row is held to these sizes
@@ -42,7 +44,8 @@ const KINDS = ['public', 'company', 'development', 'industry', 'scouting', 'debu
 const START = 73;            // where the letter starts, from the row's own edge
 const CLEAR = 4;             // what a tag beside its letter leaves before it
 const LINE = START - CLEAR;  // so a tag up to 69 px wide stands beside its letter
-const COLUMN = 62;           // the column of every other mail row
+const COLUMN = 104;          // the column of every other mail row (6.5rem, v0.12.6, §152)
+const PLAIN = COLUMN + 11;   // where what those rows tag starts: the column and the row's .6875rem gap
 const at = (px, r) => px * r.rem / 16;
 const EPS = 0.3;
 const WEEKS = 8;             // real weeks by the real button
@@ -167,7 +170,7 @@ async function main() {
   // the other mail rows, written as their pages write them: a date, a year, a record, a save slot
   const others = () => page.evaluate(() => {
     const UI = KP.UI, body = UI.esc(window.mailBody), rows = [];
-    [1, 48 * 11 + 47, 0].forEach(w => rows.push('<div class="mail"><span class="m-tag">' + UI.esc(KP.weekLabel(w).text) + '</span><div>' + body + '</div></div>'));
+    [1, 48 * 11 + 47, 48 * 29 + 20, 0].forEach(w => rows.push('<div class="mail"><span class="m-tag">' + UI.esc(KP.weekLabel(w).text) + '</span><div>' + body + '</div></div>'));
     [1, 12].forEach(y => rows.push('<div class="mail yr-row"><span class="m-tag">Y' + y + '</span><div>' + body + '</div></div>'));
     ['debut', 'single'].forEach(t => rows.push('<div class="mail"><span class="m-tag">' + t + '</span><div style="flex:1">' + body + '</div></div>'));
     rows.push('<div class="mail"><span class="m-tag">Slot 1</span><div style="flex:1">A label · v0.11.33</div><button class="btn small">Save</button><button class="btn small">Load</button></div>');
@@ -212,14 +215,15 @@ async function main() {
   all(named.filter(r => ['public', 'company', 'debut', 'health', 'life', 'talent', 'plateau'].includes(r.tag)), r => r.under, 'the seven short tags stand beside their letters');
   ok(KINDS.every(k => new Set(named.filter(r => r.tag === k).map(r => r.under)).size === 1), 'each of the fourteen sits the same way at every width, on the Desk and in the report');
 
-  // ---- the other mail rows are as they were ----
-  ok(plain.length === WIDTHS.length * 8, 'every other mail row was measured (' + plain.length + ' of ' + WIDTHS.length * 8 + ')');
+  // ---- the other mail rows: a date on one line ----
+  ok(plain.length === WIDTHS.length * 9, 'every other mail row was measured (' + plain.length + ' of ' + WIDTHS.length * 9 + ')');
   all(plain, r => r.letter, 'a row with a date, a year, a record or a save slot is not marked as a letter’s');
-  all(plain, r => Math.abs(r.box - at(COLUMN, r)) > EPS, 'their tags keep the 62 px column');
+  all(plain, r => Math.abs(r.box - at(COLUMN, r)) > EPS, 'their tags have the 104 px column');
   all(plain, r => r.under, 'their tags stand beside what they tag');
   all(plain, r => r.gap < at(CLEAR, r) - EPS, 'and leave at least 4 px before it');
-  all(plain, r => Math.abs(r.start - at(START, r)) > EPS, 'and what they tag starts 73 px in, as a letter does');
-  all(plain.filter(r => r.tag.includes('·')), r => r.lines !== 2, 'a date in the column still takes two lines');
+  all(plain, r => Math.abs(r.start - at(PLAIN, r)) > EPS, 'and what they tag starts 115 px in');
+  all(plain.filter(r => r.tag.includes('·')), r => r.lines !== 1, 'a date in the column sits on one line, out to year thirty');
+  ok(plain.some(r => /Y30$/.test(r.tag)) && plain.some(r => /Y12$/.test(r.tag)), 'the dates measured reach year twelve and year thirty');
 
   // ---- real weeks, by the real button ----
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -273,7 +277,8 @@ async function main() {
   const listed = (pages.company || []).concat(pages.dossier || [], slots);
   ok((pages.company || []).length >= 1 && (pages.dossier || []).length >= 1 && slots.length === 3, 'the company’s page, a file and the system sheet each list mail rows (' + (pages.company || []).length + ', ' + (pages.dossier || []).length + ', ' + slots.length + ')');
   all(listed, r => r.letter, 'none of them is a letter’s row');
-  all(listed, r => Math.abs(r.box - at(COLUMN, r)) > EPS || r.under || r.gap < at(CLEAR, r) - EPS, 'on those pages every tag keeps its 62 px column and stands clear of what it tags');
+  all(listed, r => Math.abs(r.box - at(COLUMN, r)) > EPS || r.under || r.gap < at(CLEAR, r) - EPS, 'on those pages every tag has its 104 px column and stands clear of what it tags');
+  all(listed.filter(r => r.tag.includes('·')), r => r.lines !== 1, 'and every real date on them sits on one line');
   all(listed, r => r.off > EPS, 'and nothing on them runs off the screen');
 
   ok(pageErrors.length === 0, 'no page errors (' + pageErrors.slice(0, 2).join(' | ') + ')');

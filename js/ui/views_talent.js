@@ -619,7 +619,7 @@
       if (chapters.length) {
         html.push('<div class="kicker">' + KP.fillPro('Where {she} has been', p) + '</div>');
         html.push('<div class="card">' + chapters.slice(-12).map(ch =>
-          '<div style="display:flex;gap:8px;align-items:baseline;padding:2px 0"><span class="m-tag">' + UI.esc(KP.chapterWhen(ch.week)) + '</span>' +
+          '<div class="dline"><span class="m-tag">' + UI.esc(KP.chapterWhen(ch.week)) + '</span>' +
           '<span>' + UI.esc(KP.chapterLine(state, ch)) + '</span></div>').join('') + '</div>');
       }
       const lastMoment = KP.spotlightOf ? KP.spotlightOf(state, p.id) : null;
@@ -663,8 +663,8 @@
         // the words come from the one ledger table (v0.10.30, §89 D3)
         html.push('<div class="kicker">The ledger between you</div>');
         html.push('<div class="card">' + directed.map(d =>
-          '<div style="margin:3px 0">' + UI.esc(KP.weekLabel(d.week).text) + ' — ' +
-          UI.esc(KP.ledgerWord(d.kind)) + '</div>').join('') + '</div>');
+          '<div class="dline"><span class="m-tag">' + UI.esc(KP.weekLabel(d.week).text) + '</span><span>' +
+          UI.esc(KP.ledgerWord(d.kind)) + '</span></div>').join('') + '</div>');
       }
       const friends = (KP.friendsOf ? KP.friendsOf(state, p.id) : [])
         .map(f => state.people[f.a === p.id ? f.b : f.a]).filter(Boolean);
