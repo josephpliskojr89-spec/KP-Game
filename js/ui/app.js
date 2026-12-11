@@ -155,8 +155,9 @@
       '<div class="sn-foot"><div><kbd>1</kbd>–<kbd>5</kbd> sections</div><div><kbd>Space</kbd> advance the week</div><div><kbd>Esc</kbd> close or go back</div></div>';
   }
   // the pages that use a monitor's width in columns; every other page reads in one column of reading width
+  // the pages that run wide on a monitor: the Desk's Today, in two columns, and Talent's three pages (v0.12.2, §148)
   function pageWide() {
-    return !App.view && App.tab === 'desk' && subOf('desk') === 'today';
+    return !App.view && ((App.tab === 'desk' && subOf('desk') === 'today') || App.tab === 'talent');
   }
   function pageHtml(s) {
     const back = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button><span class="pb-what">' + (App.view ? PUSHED[App.view.type] || '' : '') + '</span></div>';
@@ -350,6 +351,14 @@
       case 'back': back(); break;
       case 'open-system': systemSheet(); break;
       case 'talent-sub': openPage('talent', 'talentSub', t.dataset.sub); break;
+      // the roster's heads (v0.12.2, §148): a press sorts, a second turns the order round, a third puts it back as signed
+      case 'roster-sort': {
+        const k = t.dataset.key, cur = App.rosterSort;
+        App.rosterSort = !cur || cur.key !== k ? { key: k, dir: (UI.ROSTER_COLS.find(c => c.key === k) || {}).first || 1 }
+          : cur.dir === ((UI.ROSTER_COLS.find(c => c.key === k) || {}).first || 1) ? { key: k, dir: -cur.dir } : null;
+        App.render();
+        break;
+      }
       case 'desk-sub': openPage('desk', 'deskSub', t.dataset.sub); break;
       case 'fold-toggle': App.foldOpen = !App.foldOpen; App.render(); break;   // below the fold (v0.11.44, §137)
       case 'roll-toggle': App.rollOpen = !App.rollOpen; App.render(); break;   // the roll of who has sat (v0.11.47, §140)

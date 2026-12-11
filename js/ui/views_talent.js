@@ -12,12 +12,15 @@
     // the pages of Talent are in the sidebar (v0.12.0, §146), with the roster's and the board's counts
     if (sub === 'roster') {
       html.push(radarCard(state));   // on the radar (from Today since v0.10.41, §89 D15)
-      state.roster.map(id => state.people[id]).forEach(p => html.push(rosterRow(state, p)));
-      if (!state.roster.length) html.push('<div class="card">No trainees. That is a problem money can fix.</div>');
+      if (state.roster.length) html.push(rosterTable(state));
+      else html.push('<div class="card">No trainees. That is a problem money can fix.</div>');
       html.push(UI.alumniList(state));   // the open files (v0.11.10, §101)
     } else if (sub === 'training') {
       html.push(renderTrainingPage(state));
     } else {
+      // on a monitor the board stands in two columns (v0.12.2, §148): who is on it at the left, and the desk's
+      // reach at the right: the network, the auditions and the schools
+      const side = [];
       html.push('<div class="pad" style="margin:10px 0 2px;font-size:.74rem;color:var(--ink-dim)">' +
         'A targeted look costs ' + KP.C.SCOUT.observeCost + ' — one trip, a real read, the question marks come off. Reports date: the academies keep training. Signing costs rise when rivals circle.</div>');
       // the network (v0.9.35): the board is what your reach can see
@@ -25,7 +28,8 @@
         const net = KP.networkRead(state);
         const scd = state.week - (state.streetCastWeek || -999) < KP.C.NETWORK.STREET.cooldownWeeks;
         const ccd = state.week - (state.openCallWeek || -999) < KP.C.NETWORK.CALL.cooldownWeeks;
-        html.push('<div class="card" style="padding:12px">' +
+        side.push('<div class="kicker">The network</div>');
+        side.push('<div class="card" style="padding:12px">' +
           '<div style="font-size:.74rem;color:var(--ink-dim);margin-bottom:8px">The network: ' + UI.esc(KP.networkWord(net)) +
           '. Applications and referrals arrive on their own — and they are YOURS alone. The public landscape (washouts, season finalists, the viral kids) is every desk’s to fight over.</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -38,15 +42,16 @@
         .forEach(p => html.push(prospectRow(state, p)));
       if (!state.prospects.length) html.push('<div class="card">The board is empty — the talent is all out there, waiting to be uncovered. Applications find a name, referrals find a friend, the public landscape finds everyone at once, and shoe leather finds the rest.</div>');
       // the world's auditions (v0.9.29): fund a circuit, mint a class
-      html.push('<div class="kicker">Global auditions</div>');
-      html.push('<div class="card"><div style="font-size:.78rem;color:var(--ink-dim);margin-bottom:8px">Fund an audition tour — ' +
+      side.push('<div class="kicker">Global auditions</div>');
+      side.push('<div class="card"><div style="font-size:.78rem;color:var(--ink-dim);margin-bottom:8px">Fund an audition tour — ' +
         KP.C.TONGUE.AUDITION.cost + ' per circuit, annual per region. Higher ceilings, harder reads: prospects arrive with a home region and a native language on the file.</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
         KP.C.REGIONS.map(r => {
           const cool = state.auditionCooldowns && state.week - (state.auditionCooldowns[r.id] || -999) < KP.C.TONGUE.AUDITION.cooldownWeeks;
           return '<button class="btn small' + (cool ? ' ghost" disabled style="opacity:.4;border:1px solid var(--line)' : '') + '" data-action="fund-audition" data-id="' + r.id + '">' + UI.esc(r.label) + '</button>';
         }).join('') + '</div></div>');
-      html.push(renderSchools(state));
+      side.push(renderSchools(state));
+      return '<div class="desk-cols"><div class="desk-main">' + html.join('') + '</div><aside class="desk-side">' + side.join('') + '</aside></div>';
     }
     return html.join('');
   };
@@ -76,7 +81,7 @@
     if (!schools.length) return '';
     const S = KP.C.SCHOOLS;
     const partnerLocked = KP.schoolPartnerLocked && KP.schoolPartnerLocked(state);
-    const html = ['<div class="pad" style="margin:14px 0 2px;font-size:.74rem;color:var(--ink-dim)">' +
+    const html = ['<div class="kicker">The schools</div>', '<div class="pad" style="margin:4px 0 2px;font-size:.74rem;color:var(--ink-dim)">' +
       'The training schools. Every academy runs a persistent class — real students, training whether or not we visit. A trip meets one or two of them; a partnership buys first look before any rival scout gets a seat. ' +
       'The prices are the map: your own city is a walk, the rest is train fare — and a school with a name charges for the seat.' +
       (partnerLocked ? ' <b>The retainers are refused for now:</b> no director partners with a label that has done nothing. Build a real name — or put one of their kids on a debut stage.' : '') + '</div>'];
@@ -131,18 +136,67 @@
     return html.join('');
   }
 
+  // ---- the roster on a monitor (v0.12.2, §148): one line for each person, in columns: who, age, lane, followers,
+  // condition, the eval sheet and the focus. What else is on the file runs under the line. The heads that sort are
+  // buttons: a press sorts by them, a second turns the order round, a third puts it back as signed.
+  const ROSTER_COLS = [
+    { key: 'name', label: 'Name', first: 1, of: p => KP.displayName(p).toLowerCase() },
+    { key: 'age', label: 'Age', first: 1, of: p => p.age },
+    { key: 'lane', label: 'Lane' },
+    { key: 'followers', label: 'Followers', first: -1, of: (p, s) => KP.socialOf(s, p) },
+    { key: 'cond', label: 'Condition' },
+    // a debuted artist stands no sheet: she sorts after every trainee, whichever way the sheet is read
+    { key: 'eval', label: 'Eval', first: 1, of: p => { const tr = p.status === 'trainee' ? evalTrend(p) : null; return tr ? tr.rank : null; } },
+    { key: 'focus', label: 'Focus' },
+  ];
+  UI.ROSTER_COLS = ROSTER_COLS;
+  UI.rosterOrder = function (state, sort) {
+    const people = state.roster.map(id => state.people[id]).filter(Boolean);
+    const col = sort && ROSTER_COLS.find(c => c.key === sort.key && c.of);
+    if (!col) return people;
+    const dir = sort.dir === -1 ? -1 : 1;
+    return people.map((p, i) => ({ p, i, v: col.of(p, state) })).sort((a, b) => {
+      if (a.v === null || b.v === null) return a.v === b.v ? a.i - b.i : a.v === null ? 1 : -1;
+      return (a.v < b.v ? -1 : a.v > b.v ? 1 : 0) * dir || a.i - b.i;
+    }).map(x => x.p);
+  };
+  function rosterTable(state) {
+    const sort = (KP.App && KP.App.rosterSort) || null;
+    const head = ROSTER_COLS.map(c => {
+      const on = sort && sort.key === c.key;
+      return c.of
+        ? '<button class="rh rh-' + c.key + (on ? ' on' : '') + '" data-action="roster-sort" data-key="' + c.key + '" title="Sort by ' + c.label.toLowerCase() + '">' +
+          c.label + (on ? '<span class="rh-dir">' + (sort.dir === -1 ? '▼' : '▲') + '</span>' : '') + '</button>'
+        : '<span class="rh rh-' + c.key + '">' + c.label + '</span>';
+    }).join('');
+    return '<div class="roster">' +
+      '<div class="roster-head">' + head + '</div>' +
+      UI.rosterOrder(state, sort).map(p => rosterRow(state, p)).join('') + '</div>';
+  }
+
   function rosterRow(state, p) {
     const head = KP.headline(state, p);
     const grp = KP.groupOf(state, p.id);
     const focus = (p.training.focus || []).map(f => KP.C.TALENT_LABELS[f]).join(' + ');
-    return '<div class="talent-row" data-action="open-dossier" data-id="' + p.id + '">' +
-      UI.portrait(p, 'md') +
-      '<div class="t-body">' +
-      '<div class="t-name">' + UI.esc(KP.displayName(p)) + '</div>' +
-      '<div class="t-sub">' + (p.name.stage ? UI.esc(p.name.display) + ' · ' : '') + p.age + ' · ' +
-      KP.fmtCount(KP.socialOf(state, p)) + ' followers · ' + UI.esc(head.text) + '</div>' +
-      '<div class="t-chips">' + UI.condChips(p) +
-      (grp ? '<span class="chip gold">' + UI.esc(grp.name) + '</span>' : '') +
+    const tr = p.status === 'trainee' ? evalTrend(p) : null;
+    const notes = rosterNotes(state, p, grp);
+    return '<div class="talent-row roster-row" data-action="open-dossier" data-id="' + p.id + '">' +
+      '<div class="rc-name">' + UI.portrait(p, 'xs') +
+      '<div class="t-body"><div class="t-name">' + UI.esc(KP.displayName(p)) + '</div>' +
+      (p.name.stage ? '<div class="t-sub">' + UI.esc(p.name.display) + '</div>' : '') + '</div></div>' +
+      '<div class="rc-age">' + p.age + '</div>' +
+      '<div class="rc-lane">' + UI.esc(head.text) + '</div>' +
+      '<div class="rc-followers">' + KP.fmtCount(KP.socialOf(state, p)) + '</div>' +
+      '<div class="rc-cond">' + UI.condChips(p) + '</div>' +
+      // the trajectory (v0.11.5, §96 wiring): the move and the word ride the sheet's place
+      '<div class="rc-eval">' + (tr ? tr.rank + '/' + tr.of + evalMoveHtml(tr) + (tr.word ? ' <span class="rc-word">' + tr.word + '</span>' : '') : '<span class="rc-none">—</span>') + '</div>' +
+      '<div class="rc-focus"><span class="chip">' + idolOrFocusChip(state, p, focus) + '</span></div>' +
+      (notes ? '<div class="t-chips rc-notes">' + notes + '</div>' : '') +
+      '</div>';
+  }
+  // what else is on the file, under the line
+  function rosterNotes(state, p, grp) {
+    return (grp ? '<span class="chip gold">' + UI.esc(grp.name) + '</span>' : '') +
       (p.status === 'idol' ? '<span class="chip gold">debuted</span>' : '') +
       // the lap (v0.11.10, §101): the date is on the row
       (p.status === 'idol' && p.contract && p.contract.leaving && KP.lapOf
@@ -164,20 +218,12 @@
       (p.flags && p.flags.onProject ? '<span class="chip gold">project group · back ' + UI.esc(KP.weekLabel(p.flags.onProject.until).text) + '</span>' : '') +
       (p.seasonRecord && !(p.flags && (p.flags.onSeason || p.flags.onProject))
         ? '<span class="chip">' + UI.esc(p.seasonRecord.show) + ' ' + ({ eliminated: 'contestant', finalist: 'finalist', lineup: 'lineup' }[p.seasonRecord.result] || '') + '</span>' : '') +
-      (p.status === 'trainee' && p.evalHistory && p.evalHistory.length
-        ? (function () {   // the trajectory (v0.11.5, §96 wiring): the move and the word ride the chip
-            const tr = evalTrend(p);
-            return '<span class="chip">eval ' + tr.rank + '/' + tr.of + evalMoveHtml(tr) + (tr.word ? ' · ' + tr.word : '') + '</span>';
-          })() : '') +
       // the trainee paper (v0.11.5, §96 wiring): the notice window the
       // renewal letter already uses, on the row
       (function () {
         const paper = p.status === 'trainee' && KP.traineePaperRead ? KP.traineePaperRead(state, p) : null;
         return paper && paper.notice ? '<span class="chip hot">paper runs out ' + UI.esc(KP.weekLabel(paper.end).text) + '</span>' : '';
-      })() +
-      '</div></div>' +
-      '<div class="t-side"><span class="chip">' + idolOrFocusChip(state, p, focus) + '</span></div>' +
-      '</div>';
+      })();
   }
 
   function idolOrFocusChip(state, p, focus) {
@@ -299,6 +345,7 @@
     // known a month ahead, and who is drilling it. Shown once there are
     // enough trainees for a showcase to be held at all.
     const mission = KP.evalMission && trainees.length >= KP.C.EVAL.minTrainees ? KP.evalMission(state) : null;
+    const topFrom = html.length;   // on a monitor the month's room and the board stand side by side (v0.12.2, §148)
     if (mission) {
       const drilling = trainees.filter(p => (p.training.focus || []).includes(mission.id) && p.training.intensity !== 'rest' && !prepIds.includes(p.id));
       html.push('<div class="card" style="padding:12px;border-color:color-mix(in srgb,var(--cyan) 45%,var(--line))">' +
@@ -354,6 +401,8 @@
             ' (last ranked ' + lastSheetOf(p).rank + ' of ' + lastSheetOf(p).of + ', ' + UI.esc(KP.weekLabel(lastSheetOf(p).week).text) + ')').join(' · ') + '</div>' : '') +
         yearSheetHtml(state) + '</div>');
     }
+    if (html.length > topFrom) html.push('<div class="train-top' + (html.length - topFrom > 1 ? ' two' : '') + '">' + html.splice(topFrom).join('') + '</div>');
+    const gridFrom = html.length;   // and the trainees in a grid
     trainees.forEach(p => {
       const inPrep = prepIds.includes(p.id);
       html.push('<div class="card train-card" style="padding:12px">' +
@@ -376,6 +425,7 @@
       }
       html.push('</div>');
     });
+    html.push('<div class="train-grid">' + html.splice(gridFrom).join('') + '</div>');
     return html.join('');
   }
 
@@ -709,6 +759,7 @@
     // ---- profile: the working card — attributes, plan, actions ----------
     // one truth: the chip shows the same band the report wrote (evl),
     // wearing a "?" until somebody has actually gone and looked
+    const evalFrom = html.length;   // on a monitor the evaluations stand beside the staff's reading (v0.12.2, §148)
     html.push('<div class="kicker">Evaluations</div>');
     evl.domains.forEach(d => {
       const band = KP.C.BANDS.find(b => b.key === d.band);
@@ -720,6 +771,7 @@
         UI.esc(KP.weekLabel(state.week - evl.reportAge).text) + ' — ' + evl.reportAge + ' week' + (evl.reportAge === 1 ? '' : 's') +
         ' old. The academies keep training; another look would say if the file still tells the truth.</div>');
     }
+    const evalPart = html.splice(evalFrom), readFrom = html.length;
 
     // the staff read (v0.9.3): personality in words, from the live
     // numbers — prospects excluded on purpose: the coaches read
@@ -740,6 +792,11 @@
         rels.forEach(r => html.push('<div class="note">' + UI.esc(r) + '</div>'));
         frictions.forEach(f => html.push(UI.frictionCard(state, f)));
       }
+    }
+    {
+      const readPart = html.splice(readFrom);
+      html.push('<div class="dossier-cols' + (readPart.length ? '' : ' one') + '"><div class="dc-main">' + evalPart.join('') + '</div>' +
+        (readPart.length ? '<div class="dc-side">' + readPart.join('') + '</div>' : '') + '</div>');
     }
 
     // the plan (v0.10.41, §89 D14): one line here, the controls on the

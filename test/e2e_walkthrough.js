@@ -194,7 +194,7 @@ async function main() {
   await tap('[data-nav=talent]');
   await tap('[data-action=talent-sub][data-sub=roster]');
   await page.waitForSelector('.talent-row');
-  await page.click('.talent-row:nth-child(13)');  // 11th roster row (after the seg header and the radar card, v0.10.41) — the newest signing, appended after 6 trainees + 4 veterans
+  await (await page.$$('.roster-row'))[10].click();  // the 11th roster row, as signed (in the roster's columns since v0.12.2) — the newest signing, appended after 6 trainees + 4 veterans
   await page.waitForSelector('[data-action=release]');
   await tap('[data-action=release]');
   await page.waitForSelector('.modal-sheet');

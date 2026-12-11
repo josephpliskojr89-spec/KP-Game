@@ -118,7 +118,9 @@ const t = makeT('suite_115_wiring');
   t.ok(!leak.length, 'no page leaks a token' + (leak.length ? ' (' + leak.join(' | ') + ')' : ''));
   t.ok(/In the room:/.test(pages.career) && new RegExp('In the room:</b> ' + gr.word.replace('?', '\\?')).test(pages.career), 'the dossier reads the room');
   t.ok(/the table would read: <span[^>]*>(devoted|professional|strained|gone)/.test(pages.idolhead), 'the renewal forecast is on the contract line');
-  t.ok(/eval 2\/6/.test(pages.roster) && /▲2/.test(pages.roster) && /climbing/.test(pages.roster), 'the roster chip carries the sheet’s movement');
+  // since v0.12.2 (§148) the roster is in columns, and the sheet's place is the Eval column's, under its head
+  t.ok(/<div class="rc-eval">2\/6 <span[^>]*>▲2<\/span> <span class="rc-word">climbing<\/span><\/div>/.test(pages.roster) && /data-key="eval"/.test(pages.roster),
+    'the roster’s Eval column carries the sheet’s place, its movement and its word');
   t.ok(/climbing|parked|sliding/.test(pages.training), 'the board reads the trajectory in words');
   t.ok(/Trainee contract · term \d+ · ends /.test(pages.traineehead) && /the paper is running out/.test(pages.traineehead), 'the trainee paper is on the dossier head');
   t.ok(/paper runs out /.test(pages.roster), 'and on the roster row inside the notice window');

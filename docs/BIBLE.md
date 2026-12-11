@@ -18925,10 +18925,83 @@ the app kept that size, and on a screen too small for any expects the
 least. Seen in this environment's network log on the way: Electron
 fetched spell-check dictionaries from the web as it started. The app
 now turns the spell checker off for the whole session and calls
-nobody. e2e_desktop 33.
+nobody. e2e_desktop 33. Run again, all three built and passed, and
+the release v0.12.1 was published with four files: the Windows
+installer (116 MB) and zip (147 MB), the Mac dmg (214 MB) and the
+Linux AppImage (121 MB).
 
 *Left for the next pieces.* The Talent screens, Groups and the Studio,
 and Industry with the pushed pages, laid out for a monitor (§146).
+
+
+## §148 The Talent pages on a monitor (SHIPPED v0.12.2 — the owner's ruling, §146: the screens)
+
+The third piece of the move to PC. The Talent pages were a phone's
+column set in the middle of a monitor: the roster a card for each
+person, 103 px tall, about nine to a screen of 1440 by 900.
+
+**The roster is a table.** One line for each person, in columns under
+heads: the name, the age, the lane, the followers, the condition, the
+eval sheet and the focus. What else is on the file (the group, debuted,
+the final term, a clause, a season, the paper running out) runs under
+the line, so a row with nothing else is one line high: 59 px, and 71
+on average in a new career's roster. About thirteen people fill a
+screen of 1440 by 900 where nine did, measured in a real browser.
+
+- The heads stay in view under the top bar as the roster scrolls.
+- Name, Age, Followers and Eval sort. A press sorts by the head, a
+  second turns the order round, a third puts it back as signed. Age and
+  Name start from the least, Followers from the most, Eval from the
+  sheet's first; a debuted artist stands no sheet and sorts after every
+  trainee, whichever way. The order is the desk's for the session and is
+  not saved.
+- The sheet's place, its move and its word (§96) are the Eval column's;
+  the chip that carried them is gone.
+- A row still opens its file. The alumni stay under the roster, as they
+  were.
+
+**The Board stands in two columns.** Who is on it at the left; the
+desk's reach at the right: the network, the auditions and the schools,
+each under its own heading.
+
+**Training.** The month's room stands beside the evaluation board, and
+the trainees are a grid of cards, two or more to a line.
+
+**A file's Profile.** The evaluations stand beside how the staff read
+the person, and what is seen in the building under it. The plan and the
+desk's buttons run under both. The other tabs are as they were.
+
+The Talent pages run as wide as the Desk's Today, up to 1440 px. The
+engine is untouched but for its version.
+
+**Assumptions the owner may overrule.**
+
+- *A table for the roster.* The brief asks for rhythm and personality
+  and warns against a generic dashboard (§16). The roster is the one
+  page a manager scans, compares and sorts, which is what a table is for.
+  It keeps the game's own type, its portraits and its chips.
+- *Which heads sort.* Lane, condition and focus are words, and an order
+  of words would say nothing; they do not sort.
+
+**Checked.** Suite_115 brought up: the sheet's place, move and word are
+read from the Eval column. The walkthrough picks the newest signing by
+its place in the roster. A new browser test, `test/e2e_talent.js` (28),
+at 1280, 1366, 1440, 1600, 1920 and 2560 px, a career fourteen weeks in:
+every cell of the roster under its head, the numbers ending where theirs
+end, nothing out of its cell or off the page, no name cut from 1440 up,
+each line one line high; the heads in view when scrolled; Age up, down
+and back as signed, Followers biggest first, Eval with every debuted
+artist after the trainees both ways; a row opening its file; the Board's
+two columns; Training's room beside the board and its grid; a file's
+evaluations beside the staff's reading. Against a stylesheet broken on
+purpose four ways in scratch copies (heads out of line with their
+cells, Training's top in one column, the heads not staying, the file in
+one column) it failed each by name.
+Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28 and 33,
+lockstep 0.12.2.
+
+*Left for the next pieces.* Groups and the Studio; then Industry, the
+pushed pages and the Desk's other pages (§146).
 
 
 ## §18 Watch items
@@ -23751,6 +23824,23 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > and passes on the Linux build made here.
 > Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26 and 32, lockstep 0.12.1.
 > Rode to main. Next piece: the Talent screens on a monitor.
+
+> **0.12.2 — the Talent pages on a monitor.** The third piece of the
+> move to PC (§146). §148: the roster is a table, one line for each
+> person in columns under heads that stay in view: name, age, lane,
+> followers, condition, the eval sheet and the focus, with what else is
+> on the file under the line. Name, Age, Followers and Eval sort; a
+> third press puts the roster back as signed. The Board stands in two
+> columns, the network, the auditions and the schools at the right.
+> Training puts the month's room beside the evaluation board and the
+> trainees in a grid. A file's Profile puts the evaluations beside the
+> staff's reading. The engine is untouched but for its version.
+> Suite_115 and the walkthrough brought up. A new browser test for the
+> Talent pages (28) at six monitor widths; four breaks of the
+> stylesheet caught by name.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28 and 33,
+> lockstep 0.12.2.
+> Rode to main. Next piece: Groups and the Studio on a monitor.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

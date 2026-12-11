@@ -218,6 +218,8 @@ body.in-game #screen { margin-left: var(--side-w); padding: calc(var(--top-h) + 
 .portrait.lg { width: 108px; height: 138px; font-size: 1.5rem; }
 .portrait.md { width: 62px; height: 78px; font-size: .95rem; }
 .portrait.sm { width: 44px; height: 55px; font-size: .7rem; }
+.portrait.xs { width: 34px; height: 42px; font-size: .58rem; border-radius: 8px; }
+.portrait.xs .p-init { padding: 4px 6px; }
 
 /* staff note — the voice of the building */
 .note {
@@ -304,6 +306,41 @@ body.in-game #screen { margin-left: var(--side-w); padding: calc(var(--top-h) + 
 .talent-row .t-read { font-size: .8rem; color: var(--ink-dim); font-style: italic; margin-top: 6px; line-height: 1.35; flex: 1; }
 .talent-row .t-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .talent-row .t-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 8px; }
+/* a file's Profile on a monitor (v0.12.2, §148): the evaluations beside the staff's reading */
+.dossier-cols { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 4px; align-items: start; }
+.dossier-cols.one { grid-template-columns: minmax(0, 1fr); }
+/* Training on a monitor (v0.12.2, §148): the month's room beside the board, the trainees in a grid */
+.train-top, .train-grid { display: grid; column-gap: 14px; align-items: start; padding: 0 16px; }
+.train-top.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.train-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.train-top > .card, .train-grid > .card { margin: 0 0 12px; }
+/* the roster on a monitor (v0.12.2, §148): one line for each person, in columns, under heads that stay in view */
+.roster { margin-top: 8px; }
+.roster-head, .talent-row.roster-row {
+  display: grid; column-gap: 16px; align-items: center;
+  grid-template-columns: minmax(190px, 2.1fr) 2.6rem minmax(120px, 1.3fr) 5.6rem minmax(128px, 1.25fr) minmax(7.2rem, .9fr) minmax(118px, 1.1fr);
+}
+.roster-head {
+  position: sticky; top: var(--top-h); z-index: 4; background: var(--bg);
+  padding: 10px 16px 8px; border-bottom: 1px solid var(--line);
+}
+.rh {
+  font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-faint);
+  text-align: left; white-space: nowrap; padding: 4px 0;
+}
+button.rh:hover, .rh.on { color: var(--ink); }
+.rh-dir { margin-left: 5px; color: var(--era2); }
+.rh-age, .rh-followers, .rc-age, .rc-followers { text-align: right; }
+.talent-row.roster-row { padding: 8px 16px; row-gap: 7px; }
+.roster-row:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.roster-row .rc-name { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.roster-row .rc-name .t-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster-row .rc-age, .roster-row .rc-followers, .roster-row .rc-eval { font-variant-numeric: tabular-nums; font-size: .86rem; }
+.roster-row .rc-lane { font-size: .8rem; color: var(--ink-dim); }
+.roster-row .rc-cond, .roster-row .rc-focus { display: flex; gap: 5px; flex-wrap: wrap; }
+.roster-row .rc-word { font-size: .7rem; color: var(--ink-dim); }
+.roster-row .rc-none { color: var(--ink-faint); }
+.roster-row .rc-notes { grid-column: 1 / -1; margin: 0 0 0 46px; }
 
 /* dossier */
 .dossier-head {
