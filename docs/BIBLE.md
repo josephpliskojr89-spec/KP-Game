@@ -18802,6 +18802,123 @@ cells are narrow, so a role breaks onto two lines. The Desk's inbox is
 one long list under what waits.
 
 
+## §147 The desktop app (SHIPPED v0.12.1 — the owner's ruling, §146: the app)
+
+The second piece of the move to PC. Owner (§146): *App and browser.*
+*"One desktop-first build. It ships as a downloadable Windows, Mac and
+Linux app with saves as files on disk and no storage cap. The same build
+keeps running in a desktop browser on the Pages site."*
+
+**The app.** `desktop/`, built with Electron. It holds no copy of the
+game: `stage.js` copies the page, its stylesheet, its scripts and its
+icon into `desktop/game` before each run and each build, and refuses to
+stage a game whose version is not the app's.
+
+- *One window.* It opens at 1440 by 900, or the screen if that is
+  smaller, and is never smaller than 1280 by 720. It remembers its size,
+  its place, and whether it was maximised or full screen; a place on a
+  screen that is gone is forgotten. F11 toggles full screen. A Mac gets
+  the menu a Mac expects; Windows and Linux get none.
+- *The game's own address.* The page is served at `app://game/`, from
+  the staged folder and nothing else. The `?v=` busters are ignored. An
+  address on another host, or one that climbs out of the folder however
+  it is spelled, is refused (`desktop/serve.js`).
+- *Nothing of the computer for the page.* The page runs isolated and
+  sandboxed, with no Node. It is granted no permission, cannot leave the
+  game's address, and opens no window; a web link would open in the
+  browser. The preload hands it `kpDesktop` and nothing else.
+- *One copy at a time.* A second launch hands focus to the first and
+  quits, so two windows never write one save.
+- *No service worker.* The app's files are its own.
+
+**The saves.** Every save goes through one door, `KP.store` in
+`save.js`. In the app the door opens on files; in a browser on the
+page's own storage, as before; under Node on nothing, and a save is a
+no-op as it always was.
+
+- A save is a file in the app's own folder: `saves/` under the folder
+  the system gives the app (on Windows in AppData, on a Mac in
+  Application Support, on Linux in `~/.config`). One file for each
+  key: the autosave, its meta, each slot and its meta.
+- There is no cap. The suite writes 8 MB; a browser holds about 5.
+- A save lands whole or not at all. It is written to a temporary file,
+  which then takes the save's name. A write the disk refuses says so,
+  leaves the save before it standing, and leaves nothing half-written.
+- A save name is a plain name. One that could reach outside the folder
+  is refused (`desktop/store.js`).
+- The calls are synchronous, so the engine's saves are as they were: a
+  save is done when the call returns.
+- The System menu says the saves are files on this computer, shows the
+  folder, and offers to open it. A write that fails warns in the app's
+  own words: the save file could not be written, and not that storage
+  is full.
+- Walking out of a career removes the autosave and its meta and keeps
+  the slots, in the app as in the browser (`KP.clearAuto`).
+
+**The builds.** `.github/workflows/desktop.yml` runs on every change to
+the game on `main`, and by hand. It builds on Windows, a Mac and Linux:
+
+| system | what the player downloads |
+|---|---|
+| Windows | an installer, and a zip that runs without installing |
+| Mac | a dmg holding one app for Apple and Intel chips |
+| Linux | an AppImage |
+
+Each build is then opened and played by the app's own test
+(`test/e2e_desktop.js`) on the system that built it. When all three
+pass, they are published as the release for the game's version, `v`
+and the number, with a note on how to open each.
+
+**Assumptions the owner may overrule.**
+
+- *Electron.* It carries its own Chromium, so the game looks and runs
+  the same on every system as it does in the browser it was tested in.
+  The cost is size: the Linux build is about 120 MB.
+- *Not signed.* Signing needs paid certificates from Apple and
+  Microsoft, which are the owner's to buy. Unsigned, Windows says it
+  protected the PC until More info and Run anyway are chosen. A Mac
+  refuses the first time until System Settings, Privacy & Security,
+  Open Anyway. The Mac build is signed ad hoc, so a Mac does not call
+  it damaged. The release notes and the README say both.
+- *A release for every version* that changes the game, built by the
+  workflow and published under the version's tag. The repository is
+  public, so the builds cost nothing.
+- *Saves do not cross over by themselves.* A career played in a
+  browser moves to the app by the System menu's export and the title
+  screen's import, which were already there.
+- *No updates by itself.* A new version is downloaded from the
+  Releases page. An updater can come later if the owner wants one.
+- *Linux.* Some Linux systems (Ubuntu 24.04 among them) restrict what
+  Chromium's sandbox needs, and an AppImage of any Electron app will not
+  start there unless the sandbox is allowed or the app is started with
+  `--no-sandbox`. Logged for the owner, not mended here.
+
+**Checked.** Suite_158 new (132): the store written, read, overwritten,
+removed; 8 MB whole; letters of any script; twelve names refused in
+every call, with nothing written beside the folder; a refused write that
+leaves the save before it and nothing half-written; a folder that cannot
+be made; every write to a temporary name first; fifteen addresses, the
+game's own and the refused; the door under Node, in a browser and in the
+app, with the System menu and the warnings in each; the boot asking for
+no service worker in the app and for both in a browser; and the app's
+own files read as text. Eleven breaks of the store, the address check,
+the door and the page, each in a scratch copy, each caught by name.
+The version tools now carry the app's package and its lock.
+`test/e2e_desktop.js` (32 checks) runs the real app under a virtual
+display: the window's size and floor, the page at `app://game/` with no
+Node and nothing but `kpDesktop`, the files served and refused, a new
+career played three weeks by the Space key and autosaved as files that
+load back, a slot from the System menu, nothing in the browser's
+storage, the window kept to the game, a second copy refused, the app
+opened again on the career and at the size it was left, and walking
+out. It passes on the development app and on the Linux build made here
+(31; the staging check is the development app's alone).
+Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26 and 32, lockstep 0.12.1.
+
+*Left for the next pieces.* The Talent screens, Groups and the Studio,
+and Industry with the pushed pages, laid out for a monitor (§146).
+
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -23603,6 +23720,25 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > Battery 157/157, soak 40 clean, e2e 137, 28, 41 and 26, a real-browser
 > look at three sizes, lockstep 0.12.0.
 > Rode to main. Next piece: the desktop app.
+
+> **0.12.1 — the desktop app.** The second piece of the move to PC
+> (§146: app and browser). §147: `desktop/` is the game as an app for
+> Windows, Mac and Linux, built with Electron. One window, at 1440 by
+> 900 or the screen and never under 1280 by 720, that remembers its
+> size; F11 for full screen; the game served from its own folder and
+> nothing else; the page isolated, with no Node; one copy at a time.
+> Saves go through one door, `KP.store`: in the app they are files in
+> the app's own folder, with no cap, each written whole or not at all;
+> in a browser they are where they were. The System menu shows the
+> folder. A workflow builds the three on every change to the game on
+> main, opens and plays each, and publishes them as the release for the
+> version. The builds are not signed; the release says how to open
+> them.
+> Suite_158 new (132); eleven breaks caught by name; the version tools
+> carry the app. A new browser test opens and plays the real app (32),
+> and passes on the Linux build made here.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26 and 32, lockstep 0.12.1.
+> Rode to main. Next piece: the Talent screens on a monitor.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

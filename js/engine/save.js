@@ -1629,16 +1629,50 @@
     return Math.round(KP.serialize(state).length / 1024);
   };
 
-  // Browser-side persistence (no-ops under Node test sandbox).
+  // The storage door (v0.12.1, §147): every save goes through it. In the
+  // desktop app the preload hands the page `kpDesktop.store`, and a save is
+  // a file on disk with no cap; in a browser it is the page's own storage,
+  // which holds about 5 MB. Under the Node test sandbox there is neither,
+  // and every save is a no-op.
+  KP.store = {
+    desk: function () {
+      const d = root.kpDesktop;
+      return d && d.store && typeof d.store.get === 'function' ? d.store : null;
+    },
+    web: function () {
+      try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; }
+    },
+    kind: function () { return this.desk() ? 'file' : this.web() ? 'browser' : 'none'; },
+    available: function () { return this.kind() !== 'none'; },
+    get: function (key) {
+      const d = this.desk(); if (d) { const v = d.get(key); return typeof v === 'string' ? v : null; }
+      const w = this.web(); return w ? w.getItem(key) : null;
+    },
+    // throws when the write does not land, as the browser's storage does when it is full
+    set: function (key, value) {
+      const d = this.desk();
+      if (d) { if (d.set(key, value) !== true) throw new Error('the save file could not be written'); return; }
+      const w = this.web(); if (!w) throw new Error('no storage');
+      w.setItem(key, value);
+    },
+    remove: function (key) {
+      const d = this.desk(); if (d) { d.remove(key); return; }
+      const w = this.web(); if (w) w.removeItem(key);
+    },
+    // the desktop app's saves folder, or null in a browser
+    where: function () { const d = this.desk(); return d && typeof d.where === 'function' ? d.where() : null; },
+  };
+
+  // Persistence through the door (no-ops under Node test sandbox).
   KP.saveLocal = function (state, slot) {
-    if (typeof localStorage === 'undefined') return false;
+    if (!KP.store.available()) return false;
     const key = KP.C.SAVE_KEY + (slot ? '_slot' + slot : '_auto');
     // quota failures must not throw out of an action handler (0.9.13
     // audit): a full disk turns into a visible warning, not a crash —
     // and the career stays alive in memory for an export
     try {
-      localStorage.setItem(key, KP.serialize(state));
-      localStorage.setItem(key + '_meta', JSON.stringify({
+      KP.store.set(key, KP.serialize(state));
+      KP.store.set(key + '_meta', JSON.stringify({
         when: Date.now(), week: state.week, version: state.version,
         label: KP.weekLabel(state.week).text,
       }));
@@ -1648,15 +1682,21 @@
     }
   };
   KP.loadLocal = function (slot) {
-    if (typeof localStorage === 'undefined') return null;
+    if (!KP.store.available()) return null;
     const key = KP.C.SAVE_KEY + (slot ? '_slot' + slot : '_auto');
-    const json = localStorage.getItem(key);
+    const json = KP.store.get(key);
     return json ? KP.deserialize(json) : null;
   };
   KP.saveMeta = function (slot) {
-    if (typeof localStorage === 'undefined') return null;
+    if (!KP.store.available()) return null;
     const key = KP.C.SAVE_KEY + (slot ? '_slot' + slot : '_auto') + '_meta';
-    const json = localStorage.getItem(key);
+    const json = KP.store.get(key);
     try { return json ? JSON.parse(json) : null; } catch (e) { return null; }   // a corrupt meta is no meta (audit v0.11.3)
+  };
+  // a career walked out on: the autosave and its meta go; the slots stay
+  KP.clearAuto = function () {
+    if (!KP.store.available()) return;
+    KP.store.remove(KP.C.SAVE_KEY + '_auto');
+    KP.store.remove(KP.C.SAVE_KEY + '_auto_meta');
   };
 })(typeof window !== 'undefined' ? window : globalThis);

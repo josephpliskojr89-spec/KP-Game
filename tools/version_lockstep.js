@@ -4,6 +4,7 @@
      3. index.html              (?v= cache-busters on every asset)
      4. index.html              (splash build tag)
      5. sw.js PRECACHE          (every script/css file stamped and precached)
+     6. desktop/package.json and its lock (the desktop app, v0.12.1, §147)
    This tool verifies all of them agree and that no module is missing.
    Runs before every push. Exit code is the verdict. */
 'use strict';
@@ -32,6 +33,16 @@ busters.forEach(b => {
   if (b !== '?v=' + V) problems.push('index.html stale cache-buster: ' + b);
 });
 if (!html.includes('build ' + V)) problems.push('index.html splash build tag is not ' + V);
+
+// 6. the desktop app carries the game's version, in its package and its lock
+try {
+  const pkg = JSON.parse(read('desktop/package.json'));
+  if (pkg.version !== V) problems.push('desktop/package.json version is ' + pkg.version + ', not ' + V);
+  const lock = JSON.parse(read('desktop/package-lock.json'));
+  if (lock.version !== V || !lock.packages || !lock.packages[''] || lock.packages[''].version !== V) {
+    problems.push('desktop/package-lock.json version is not ' + V);
+  }
+} catch (e) { problems.push('could not read the desktop app\'s package: ' + e.message); }
 
 // every script/link asset in index.html must carry a buster
 (html.match(/(?:src|href)="((?:js|css)\/[^"?]+)(\?v=[\d.]+)?"/g) || []).forEach(m => {
@@ -70,5 +81,5 @@ if (problems.length) {
   problems.forEach(p => console.error('  ✗ ' + p));
   process.exit(1);
 }
-console.log('LOCKSTEP OK — v' + V + ' agrees across constants, sw cache, busters, splash, precache (' +
+console.log('LOCKSTEP OK — v' + V + ' agrees across constants, sw cache, busters, splash, precache, the desktop app (' +
   moduleFiles.length + ' modules, ' + cssFiles.length + ' stylesheets).');

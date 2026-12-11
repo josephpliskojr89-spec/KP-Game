@@ -1,0 +1,106 @@
+# The desktop app (v0.12.1, BIBLE §147): built for Windows, Mac and Linux
+# whenever the game on main changes. Each build is opened and played by the
+# app's own test before it is kept. When all three pass, they are published
+# as the release for the game's version, which is where the owner downloads
+# them. Run it by hand from the Actions tab with "Run workflow".
+name: Desktop app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'icon.svg'
+      - 'css/**'
+      - 'js/**'
+      - 'desktop/**'
+      - 'test/e2e_desktop.js'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            app: desktop/dist/win-unpacked/K-Pop Agency Manager.exe
+          - os: macos-latest
+            app: desktop/dist/mac-universal/K-Pop Agency Manager.app/Contents/MacOS/K-Pop Agency Manager
+          - os: ubuntu-latest
+            app: desktop/dist/linux-unpacked/kpop-agency-manager
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install the app's tools
+        working-directory: desktop
+        run: npm ci
+
+      - name: Build the app
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist -- --publish never
+
+      - name: Open and play the built app
+        shell: bash
+        env:
+          KPAM_APP: ${{ github.workspace }}/${{ matrix.app }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update -q && sudo apt-get install -yq xvfb
+            # as on a desktop Linux: Ubuntu's runners shut the door Chromium's sandbox uses
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          node test/e2e_desktop.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.zip
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish the release for this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./desktop/package.json').version")
+          ls -la out
+          NOTES="K-Pop Agency Manager $V for Windows, Mac and Linux. Windows: run the Setup file, or unzip the zip and run the game. Mac: open the dmg and drag the app to Applications; the first time, if the Mac will not open it, open System Settings, Privacy & Security, and choose Open Anyway. Linux: make the AppImage executable and run it. Saves are kept as files on your computer; the System menu shows where."
+          if gh release view "v$V" > /dev/null 2>&1; then
+            gh release upload "v$V" out/* --clobber
+          else
+            gh release create "v$V" out/* --title "K-Pop Agency Manager $V" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi

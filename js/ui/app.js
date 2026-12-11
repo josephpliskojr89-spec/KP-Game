@@ -41,9 +41,11 @@
     if (!App.state) return;
     const ok = KP.saveLocal(App.state);
     // warn once per session, not once per action — the fix is an export
-    if (!ok && !App.saveWarned && typeof localStorage !== 'undefined') {
+    if (!ok && !App.saveWarned && KP.store.available()) {
       App.saveWarned = true;
-      UI.toast('Autosave failed — storage is full. Export your save from the System menu.', true);
+      UI.toast(KP.store.kind() === 'file'
+        ? 'Autosave failed — the save file could not be written. Export your save from the System menu.'
+        : 'Autosave failed — storage is full. Export your save from the System menu.', true);
     }
     if (ok) App.saveWarned = false;
   };
@@ -1434,13 +1436,19 @@
     }
     UI.modal('System',
       '<div class="pad" style="font-size:.78rem;color:var(--ink-dim);margin-bottom:8px">Autosaves every week advance. v' + KP.C.VERSION +
-      ' · save ' + KP.saveSizeKB(s) + ' KB · storage <span id="storage-status">…</span></div>' +
+      ' · save ' + KP.saveSizeKB(s) + ' KB · ' +
+      // the desktop app keeps its saves as files (v0.12.1, §147); a browser keeps them in its own storage
+      (KP.store.kind() === 'file'
+        ? 'saved as files on this computer</div>' +
+          '<div class="pad saves-where" style="font-size:.72rem;color:var(--ink-faint);margin-bottom:8px;overflow-wrap:anywhere">' + UI.esc(KP.store.where() || '') + '</div>'
+        : 'storage <span id="storage-status">…</span></div>') +
       slots.join('') +
       '<div class="pad" style="margin-top:14px;display:flex;gap:8px">' +
       '<button class="btn small" data-action="export-save">Export save</button>' +
+      (KP.store.kind() === 'file' ? '<button class="btn small" data-action="open-saves">Open the saves folder</button>' : '') +
       '<button class="btn danger small" data-action="abandon">Abandon career</button></div>',
       '<button class="btn primary" data-action="close-modal" style="flex:1">Close</button>');
-    if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persisted) {
+    if (KP.store.kind() === 'browser' && typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persisted) {
       navigator.storage.persisted().then(p => {
         const el = document.getElementById('storage-status');
         if (el) el.textContent = p ? 'protected' : 'best-effort';
@@ -1452,7 +1460,9 @@
     if (!t) return;
     if (t.dataset.action === 'save-slot') {
       const ok = KP.saveLocal(App.state, t.dataset.slot);
-      UI.toast(ok ? 'Saved to slot ' + t.dataset.slot + '.' : 'Slot save failed — storage is full. Export instead.', !ok);
+      UI.toast(ok ? 'Saved to slot ' + t.dataset.slot + '.'
+        : KP.store.kind() === 'file' ? 'Slot save failed — the save file could not be written. Export instead.'
+        : 'Slot save failed — storage is full. Export instead.', !ok);
       systemSheet();
     }
     if (t.dataset.action === 'load-slot') {
@@ -1472,8 +1482,7 @@
         '<button class="btn danger" data-action="abandon-confirm" style="flex:1">Walk out</button>');
     }
     if (t.dataset.action === 'abandon-confirm') {
-      localStorage.removeItem(KP.C.SAVE_KEY + '_auto');
-      localStorage.removeItem(KP.C.SAVE_KEY + '_auto_meta');
+      KP.clearAuto();
       App.state = null; App.view = null; App.stack.length = 0; App.mode = 'title';
       UI.closeModal(); App.render();
     }
@@ -1490,10 +1499,13 @@
         '<button class="btn" data-action="export-download" style="flex:1">Download</button>' +
         '<button class="btn primary" data-action="close-modal" style="flex:1">Done</button>');
     }
+    if (t.dataset.action === 'open-saves') {
+      if (window.kpDesktop && window.kpDesktop.openSaves) window.kpDesktop.openSaves();
+    }
     if (t.dataset.action === 'export-copy') {
       const ta = document.getElementById('export-text');
       if (!ta) return;
-      const done = () => UI.toast('Copied. Paste it somewhere that survives your phone.');
+      const done = () => UI.toast('Copied. Keep it somewhere safe.');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand('copy'); done(); });
       } else { ta.select(); document.execCommand('copy'); done(); }
@@ -1548,12 +1560,13 @@
 
   // ---- boot ------------------------------------------------------------
   window.addEventListener('load', () => {
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // the desktop app needs no service worker and no browser storage: its files are its own (v0.12.1, §147)
+    const desktop = KP.store.kind() === 'file';
+    if (!desktop && 'serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
-    // ask the browser to protect our storage from eviction (v0.5.1) —
-    // best-effort everywhere, meaningful on iOS home-screen installs
-    if (navigator.storage && navigator.storage.persist) {
+    // ask the browser to protect our storage from eviction (v0.5.1)
+    if (!desktop && navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
     }
     // the splash leaves whatever the title does (audit v0.11.3: a corrupt

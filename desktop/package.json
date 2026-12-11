@@ -1,0 +1,82 @@
+{
+  "name": "kpop-agency-manager",
+  "productName": "K-Pop Agency Manager",
+  "version": "0.12.1",
+  "description": "A career management simulation set inside a fictional Korean entertainment company.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "stage": "node stage.js",
+    "start": "node stage.js && electron .",
+    "dist": "node stage.js && electron-builder"
+  },
+  "build": {
+    "appId": "app.kpopagencymanager.desktop",
+    "productName": "K-Pop Agency Manager",
+    "artifactName": "KPop-Agency-Manager-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "serve.js",
+      "build/icon.png",
+      "game/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.simulation-games",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "desktopName": "kpop-agency-manager.desktop"
+}

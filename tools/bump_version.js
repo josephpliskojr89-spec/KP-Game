@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* The version bump (v0.11.3): one command moves VERSION across every place
    the lockstep checker reads — constants.js, sw.js (the cache key and V),
-   and index.html (every ?v= buster and the splash build tag). It refuses
+   index.html (every ?v= buster and the splash build tag), and the desktop
+   app's package and its lock (v0.12.1, §147). It refuses
    to run when the buster count does not equal the modules on disk plus
    the stylesheets, so a module added to the page but not precached is
    caught here before the lockstep. Run: node tools/bump_version.js 0.11.4
@@ -40,4 +41,12 @@ if (busters !== modules + css) {
 sub('js/engine/constants.js', [["VERSION: '" + OLD + "'", "VERSION: '" + NEW + "'", 1]]);
 sub('sw.js', [["CACHE = 'kpam-" + OLD + "'", "CACHE = 'kpam-" + NEW + "'", 1], ["V = '" + OLD + "'", "V = '" + NEW + "'", 1]]);
 sub('index.html', [['?v=' + OLD, '?v=' + NEW, busters], ['build ' + OLD, 'build ' + NEW, 1]]);
+// the desktop app: its package and the root of its lock, written back as npm writes them
+['desktop/package.json', 'desktop/package-lock.json'].forEach(f => {
+  const j = JSON.parse(read(f));
+  if (j.version !== OLD) { console.error(f + ': expected version ' + OLD + ', found ' + j.version); process.exit(1); }
+  j.version = NEW;
+  if (j.packages && j.packages['']) j.packages[''].version = NEW;
+  write(f, JSON.stringify(j, null, 2) + '\n');
+});
 console.log('bumped ' + OLD + ' -> ' + NEW + ' (' + busters + ' busters, ' + modules + ' modules, ' + css + ' stylesheets)');
