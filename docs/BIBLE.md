@@ -18676,6 +18676,132 @@ letter says “Trust -2” where the desk had one point left to lose.
 *The owner’s to see*: the assumptions above.
 
 
+## §146 The game moves to PC (SHIPPED v0.12.0 — the owner's ruling: the PC frame)
+
+Owner, 2026-12-11: *"We need to migrate the game to PC. It's far too
+ambitious for mobile at this point. This comes before any other changes
+are made."* The directive (§136) waits until the move is done.
+
+Two questions were put to the owner, and answered.
+
+- *What the PC version is.* **App and browser.** One desktop-first
+  build. It ships as a downloadable Windows, Mac and Linux app, with
+  saves as files on disk and no storage cap. The same build keeps
+  running in a desktop browser on the Pages site.
+- *What happens to phones.* **Retire it.** The game is designed for
+  screens 1280 px wide and up. Phones are no longer supported or tested.
+
+**Where it stood.** On a computer the game was a 560 px column in the
+middle of the screen, with a bar of five tabs at its foot and a strip of
+page tabs at the head of each section. Saves live in the browser's
+storage, which holds about 5 MB; a long career's save is 0.6 to 0.8 MB.
+
+**The plan, in pieces.**
+
+1. v0.12.0, this piece: the frame every screen sits in.
+2. v0.12.1: the desktop app. Its saves are files, through one storage
+   door the browser build shares; Windows, Mac and Linux builds are made
+   by a workflow. The Pages site keeps working.
+3. The Talent screens laid out for a monitor.
+4. Groups and the Studio.
+5. Industry, the pushed pages and the Desk's other pages.
+
+Then the directive's queue resumes where it stood. Its next piece, the
+Record tab's titles and the quotation marks (planned as v0.11.53), takes
+a later number; its edits were never pushed and were lost with an old
+container, so it is built again from its notes.
+
+**What changed.**
+
+- *The sidebar.* The bottom bar is gone. A sidebar down the left holds
+  the five sections the brief names, Desk, Talent, Groups, Studio and
+  Industry, each with its key, and under each its pages: Today, Offers,
+  Building, Content and Record; Roster, Training and Board; Scene, Charts
+  and Feed. Today counts the decisions waiting and Offers the offers on
+  the table, both in the hot colour; Roster and Board count their people.
+  The section in use is marked, and so is the page. A pushed page, a
+  dossier or a group's page, marks the section it was opened from.
+- *The page strips.* The strip of page tabs at the head of the Desk,
+  Talent and Industry is gone: the sidebar holds those pages. The strips
+  inside a page stay (a dossier's tabs, the charts, the feed's filters,
+  the Studio's controls).
+- *The top bar.* The company and the date at the left; the till, the
+  Advance button and the menu at the right. The button names its key.
+- *Page titles.* Each section's page opens under its own title, with the
+  section named above it.
+- *Widths.* A page is a column up to 980 px. The Desk's Today page runs
+  up to 1440 px in two columns: what waits on the desk and the inbox at
+  the left; the directive and Up close at the right. The title screen, a
+  new career and the epilogue are a 640 px column.
+- *Type.* It grows with the screen, from about 16.6 px at 1280 to
+  18.5 px at 1750 and up.
+- *Dialogs.* Centred, up to 760 px, with a close button; Esc closes them.
+- *Keys.* Space advances the week; a held Space advances one week only.
+  1 to 5 open the five sections. Esc closes a dialog, or goes back from a
+  pushed page. None of them acts while a field is being typed in, and
+  Space and the numbers do nothing while a dialog is open.
+- *The mail rows.* The letter's column and the tag's are in rem (§125's
+  73 px and 62 px are 4.5625rem and 3.875rem), so a tag sits the same way
+  at every width as the type grows.
+- *For a mouse.* A pointer over everything that acts, a light over what
+  is hovered, a ring around what has the keyboard's focus.
+- *Gone with the phone.* The safe-area insets, the phone widths' rules,
+  the tap highlight and the buzz on a week with something urgent.
+- The manifest asks for landscape.
+
+The engine is untouched but for its version: the simulation does not
+move, and a save from v0.11.52 loads as it was.
+
+**Assumptions the owner may overrule.**
+
+- *The brief's absolute rule* (§16) is against "a generic admin
+  dashboard with a sidebar, four KPI cards, pastel gradients and
+  identical rounded rectangles." A game on a computer needs a navigation
+  that is not a bar at the foot of a phone, and a sidebar of the five
+  sections and their pages is the usual one. It is read as allowed: the
+  rule is held to be against the generic dashboard as a whole, and there
+  are still no KPI cards and no pastel. The brief carries a dated note
+  that §146 governs where it says mobile.
+- *1280 px is the floor.* A narrower window still works; it is not
+  tested.
+- *Space advances.* It is the largest key, and nothing else in the game
+  uses it.
+- *The Desk's side column* holds the directive and Up close; what waits
+  on an answer stays at the left, where the eye starts.
+- *The browser build keeps its service worker,* so it still loads with
+  no network and can still be installed from the browser.
+
+**Checked.** Battery 157/157: suite_116 now reads the Offers count from
+the sidebar and checks the Desk no longer carries its own strip; suite_137
+pins the toast's new width. The four browser tests were rewritten for
+monitors, at 1280, 1366, 1440, 1600, 1920 and 2560 px:
+
+| browser test | at phone widths, v0.11.52 | at monitor widths, v0.12.0 |
+|---|---|---|
+| the walkthrough | 137 | 137 |
+| the top bar | 32 | 28, with the sidebar's place and the keys |
+| the mail rows | 41 | 41 |
+| the strips | 23 | 26, with the sidebar: eleven pages, one line each, whole, at counts of 0, 3, 8 and 120 |
+
+The mail test caught the tags of the fourteen kinds sitting one way at
+1280 and another at 1920 once the type grew with the screen; the columns
+were moved to rem and it passes. Against a stylesheet broken on purpose
+in a scratch copy, the page slid under the sidebar and the sidebar too
+narrow for its pages, the top bar's test failed one check and the
+strips' three. A look in a real browser at 1280 × 720, 1440 × 900 and
+1920 × 1080, a new career six weeks in, every section, a dossier, the
+week's report and the system menu: no page errors and nothing wider
+than the screen. Soak 40 clean. The census, the long haul and the till
+audit were not run: the engine did not change. The thirty-three older
+browser passes were scratch scripts written for phone widths; they were
+lost with the old container and are not carried over.
+
+*Seen on the way, for the next pieces.* Groups and most other pages
+are one 980 px column, with a wide margin at 1920. A group page's member
+cells are narrow, so a role breaks onto two lines. The Desk's inbox is
+one long list under what waits.
+
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -23458,6 +23584,25 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > pass (23), lockstep 0.11.52.
 > Rode to main. Next piece: the Record tab names who a conversation
 > was with.
+
+> **0.12.0 — the PC frame.** The owner's ruling: the game moves to PC,
+> before any other change. Asked and answered: one build, as a
+> downloadable app and in a desktop browser; phones retired. §146: a
+> sidebar down the left holds the five sections and their pages, with
+> the counts of what waits; the page strips at the head of the Desk,
+> Talent and Industry are gone. The top bar holds the company and the
+> date at the left, the till, the Advance button and the menu at the
+> right. Pages carry titles; the Desk's Today runs in two columns; the
+> type grows with the screen; dialogs are centred and close on Esc.
+> Space advances the week, 1 to 5 open the sections. The mail rows'
+> columns are in rem. The engine is untouched but for its version.
+> Suite_116 and suite_137 brought up. The four browser tests rewritten
+> for monitors from 1280 to 2560 px; a stylesheet broken on purpose is
+> caught by two of them. Found on the way and mended: the mail rows'
+> tags sat differently at different widths once the type grew.
+> Battery 157/157, soak 40 clean, e2e 137, 28, 41 and 26, a real-browser
+> look at three sizes, lockstep 0.12.0.
+> Rode to main. Next piece: the desktop app.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

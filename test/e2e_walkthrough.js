@@ -34,7 +34,7 @@ async function main() {
   const base = 'http://127.0.0.1:' + port + '/';
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });   // a monitor (v0.12.0, §146)
   page.on('pageerror', err => { console.error('PAGE ERROR: ' + err.message); process.exitCode = 1; });
 
   async function tap(sel) { await page.click(sel); await page.waitForTimeout(60); }
@@ -63,7 +63,7 @@ async function main() {
   await tap('[data-action=start-career]');
   await page.waitForSelector('.objective');
   ok((await page.textContent('.objective')).includes('girl group'), 'desk shows the directive');
-  ok(await page.$('#bottomnav') !== null, 'bottom nav present');
+  ok(await page.$('#sidenav:not([hidden])') !== null, 'the sidebar is present');
   ok((await page.textContent('#tb-week')).includes('Jan'), 'topbar shows the calendar');
   ok(await page.$$eval('.mail', els => els.length) >= 2, 'opening inbox stacked');
 
@@ -178,7 +178,7 @@ async function main() {
   await tap('[data-action=mediate]');
   await page.waitForSelector('.modal-sheet');
   ok((await page.textContent('.modal-sheet')).includes('sit-down'), 'the sit-down resolves with a story');
-  await tap('[data-action=close-modal]');
+  await tap('.modal-sheet [data-action=close-modal]');
   const budgetAfterMed = parseInt((await page.textContent('#tb-budget')).replace(/\D/g, ''), 10);
   ok(budgetAfterMed === budgetBeforeMed - 3, 'staff time cost budget');
   const cdText = await page.textContent('#screen');
@@ -237,12 +237,12 @@ async function main() {
   ok((await page.textContent('.modal-sheet')).includes('The list is on the practice room door'), 'the review says the list is on the door');
   ok(await page.evaluate(() => KP.App.state.inbox.some(n => n.ind === 'lineupPosted' && n.priority === 'critical')),
     'the posted list is a critical letter');
-  await tap('[data-action=close-modal]');
+  await tap('.modal-sheet [data-action=close-modal]');
   // v0.9.10: two groups now (the inherited veterans + the new lineup) —
   // the tab shows cards; open the new group's page (second card)
   await page.waitForSelector('.group-hero');
   ok(await page.$$eval('[data-action=open-grouppage]', els => els.length) === 2, 'two group cards — the last group and the new lineup');
-  await page.click('[data-action=open-grouppage]:nth-of-type(2)');
+  await (await page.$$('[data-action=open-grouppage]'))[1].click();   // by its place among the group cards (v0.12.0: the page is wrapped and titled)
   await page.waitForSelector('.member-cell');
   ok(await page.$$eval('.member-cell', els => els.length) === 5, 'group page shows five members');
   ok((await page.textContent('#screen')).includes('Maknae'), 'maknae labeled as a fact');
@@ -361,7 +361,7 @@ async function main() {
   await tap('[data-action=back]');
   await tap('[data-nav=groups]');
   await page.waitForSelector('[data-action=open-grouppage]');
-  await page.click('[data-action=open-grouppage]:nth-of-type(1)');
+  await (await page.$$('[data-action=open-grouppage]'))[0].click();   // by its place among the group cards (v0.12.0: the page is wrapped and titled)
   await page.waitForSelector('[data-action=hold-fancon][data-format=free]');
   await tap('[data-action=hold-fancon][data-format=free]');
   await page.waitForTimeout(100);
@@ -372,7 +372,7 @@ async function main() {
   await tap('[data-action=back]');
   await tap('[data-nav=groups]');
   await page.waitForSelector('[data-action=open-grouppage]');
-  await page.click('[data-action=open-grouppage]:nth-of-type(1)');   // the legacy act's page (its shelf is years old)
+  await (await page.$$('[data-action=open-grouppage]'))[0].click();   // by its place among the group cards (v0.12.0: the page is wrapped and titled)   // the legacy act's page (its shelf is years old)
   await page.waitForTimeout(120);
   const shelfText = await page.textContent('#screen');
   ok(/The second life/.test(shelfText), 'the group page shows the shelf’s second life');
@@ -434,7 +434,7 @@ async function main() {
   await tap('[data-nav=groups]');
   // v0.9.10: card list again after reload — open the new lineup's page
   await page.waitForSelector('[data-action=open-grouppage]');
-  await page.click('[data-action=open-grouppage]:nth-of-type(2)');
+  await (await page.$$('[data-action=open-grouppage]'))[1].click();   // by its place among the group cards (v0.12.0: the page is wrapped and titled)
   await page.waitForSelector('.member-cell');
   ok((await page.textContent('#screen')).includes('Discography'), 'group page shows a discography after reload');
 
@@ -495,7 +495,7 @@ async function main() {
   // discography on the group page behind the second card
   await page.waitForSelector('[data-action=open-grouppage]');
   ok(/without a lineup/.test(await page.textContent('#screen')), 'the groups tab points at trainees waiting for a second lineup');
-  await page.click('[data-action=open-grouppage]:nth-of-type(2)');
+  await (await page.$$('[data-action=open-grouppage]'))[1].click();   // by its place among the group cards (v0.12.0: the page is wrapped and titled)
   await page.waitForSelector('.member-cell');
   const disco = await page.textContent('#screen');
   ok((disco.match(/peaked #/g) || []).length >= 2, 'discography lists both releases with chart peaks');

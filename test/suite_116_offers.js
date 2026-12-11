@@ -48,7 +48,9 @@ t.ok(!s.bookings.some(o => o.fresh) && !s.outsideOffers.some(o => o.fresh), 'the
 const snap = JSON.stringify(s);
 App.view = null; App.tab = 'desk'; App.deskSub = 'today'; App.render();
 const today = el('screen').innerHTML;
-t.ok(/data-sub="offers">Offers<span class="badge">5<\/span>/.test(today), 'the sub-tab carries the count');
+// the PC frame (v0.12.0, §146): the Desk's pages are in the sidebar, and the count rides beside Offers there
+const side = () => el('sidenav').innerHTML;
+t.ok(/data-sub="offers">Offers<span class="sn-count hot">5<\/span>/.test(side()) && !/data-sub="offers"[^>]*>Offers<span class="badge">/.test(today), 'the sidebar carries the count, and the page no longer has a bar of its own');
 t.ok(/5 offers on the table — 3 new this week — the Offers tab\./.test(today), 'Today says how many wait, in one line');
 t.ok(!/data-action="take-booking"/.test(today) && !/data-action="outside-accept"/.test(today), 'no stage or call card on Today');
 t.ok(/the renewal table/.test(today) && /data-action="scene-opt"/.test(today), 'the renewal table still waits on Today');
@@ -70,7 +72,7 @@ D.click({ action: 'take-booking', offer: 'ob-fresh', group: g.id });
 const after = KP.offersRead(s);
 t.eq(after.count, 3, 'a pass and a booking taken from the tab drop the count');
 App.render();
-t.ok(/data-sub="offers">Offers<span class="badge">3<\/span>/.test(el('screen').innerHTML), 'and the badge follows');
+t.ok(/data-sub="offers">Offers<span class="sn-count hot">3<\/span>/.test(side()), 'and the count follows');
 // the empty tab
 s.bookings = s.bookings.filter(o => o.taken);
 s.outsideOffers = [];

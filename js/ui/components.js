@@ -76,8 +76,9 @@
     const rootEl = document.getElementById('modal-root');
     rootEl.innerHTML =
       '<div class="modal-scrim" data-action="close-modal">' +
-      '<div class="modal-sheet" data-action="noop">' +
-      '<div class="modal-grab"></div>' +
+      '<div class="modal-sheet" data-action="noop" role="dialog" aria-modal="true">' +
+      // a dialog on a monitor (v0.12.0, §146): closed by its cross, by a click outside it, or by Escape
+      '<button class="modal-x" data-action="close-modal" aria-label="Close" title="Close (Esc)">×</button>' +
       (title ? '<div class="modal-title">' + UI.esc(title) + '</div>' : '') +
       '<div class="modal-body">' + bodyHtml + '</div>' +
       (actionsHtml ? '<div class="pad" style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap">' + actionsHtml + '</div>' : '') +

@@ -12,11 +12,7 @@
     const fandom = sub === 'fandom' || !!(KP.App && KP.App.feedFilter === 'fandom');
     if (sub === 'fandom') sub = 'feed';
     const html = [];
-    html.push('<div class="pad" style="margin-top:2px"><div class="seg">' +
-      '<button class="' + (sub === 'scene' ? 'on' : '') + '" data-action="industry-sub" data-sub="scene">Scene</button>' +
-      '<button class="' + (sub === 'chart' ? 'on' : '') + '" data-action="industry-sub" data-sub="chart">Charts</button>' +
-      '<button class="' + (sub === 'feed' ? 'on' : '') + '" data-action="industry-sub" data-sub="feed">Feed</button>' +
-      '</div></div>');
+    // the pages of Industry are in the sidebar (v0.12.0, §146)
     if (sub === 'chart') html.push(renderChart(state, chartWhich));
     else if (sub === 'feed') html.push(renderFeed(state, fandom));
     else html.push(renderScene(state));

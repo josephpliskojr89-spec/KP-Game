@@ -710,7 +710,7 @@ const otherLane = (id, far) => KP.C.CONCEPTS.map(c => c.id).find(x => x !== 'fus
   t.eq([D.UI.toastMs(null), D.UI.toastMs(undefined), D.UI.toastMs(12345)].join('|'), '2200|2200|2200', 'and a toast with nothing in it is a short one');
   const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'app.css'), 'utf8');
   const rule = (css.match(/\n\.toast \{[^}]*\}/) || [''])[0];
-  t.ok(rule.length > 0 && !/nowrap|ellipsis/.test(rule) && /max-width: 90vw/.test(rule) && /width: max-content/.test(rule), 'the toast wraps inside the screen: it is not cut at one line');
+  t.ok(rule.length > 0 && !/nowrap|ellipsis/.test(rule) && /max-width: min\(640px, 70vw\)/.test(rule) && /width: max-content/.test(rule), 'the toast wraps inside the screen: it is not cut at one line (on a monitor, at 640 wide: v0.12.0, §146)');
   t.ok(/pointer-events: none/.test(rule), 'and it never takes a tap meant for what is under it');
   const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui', 'components.js'), 'utf8');
   t.ok(src.includes("document.querySelectorAll('.toast').forEach(old => old.remove());"), 'one toast shows at a time');

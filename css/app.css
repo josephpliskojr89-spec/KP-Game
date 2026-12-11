@@ -1,6 +1,8 @@
 /* K-Pop Agency Manager — editorial dark identity.
    Not an admin dashboard: big type, asymmetry, era accents, concept-photo
-   framing. Portrait mobile is the design target. */
+   framing. A monitor is the design target (v0.12.0, §146: the owner moved
+   the game to PC and retired the phone): 1280 by 720 and up, read at a desk
+   with a mouse and keys. */
 
 :root {
   --bg: #0b0b0f;
@@ -19,16 +21,26 @@
   --era1: var(--violet);
   --era2: var(--magenta);
   --radius: 14px;
-  --nav-h: 60px;
-  font-size: 16px;
+  --side-w: 236px;
+  --top-h: 60px;
+  /* read from a chair, not from a hand: the type grows a little with the screen, 16.6 at 1280 and 18.5 from 1750 */
+  font-size: clamp(16px, calc(.4vw + 11.5px), 18.5px);
 }
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { height: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   overflow-x: hidden;
+  scrollbar-color: var(--line) var(--bg);
+}
+/* a mouse is pointing: what can be clicked says so, and a key's focus is seen */
+[data-action], [data-nav] { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+kbd {
+  font: inherit; font-size: .62rem; font-weight: 800; letter-spacing: .04em; color: var(--ink-dim);
+  border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .4em; background: var(--bg2);
 }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 [hidden] { display: none !important; }
@@ -60,77 +72,82 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* ---------- chrome ---------- */
 #topbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-  display: flex; justify-content: space-between; align-items: center; gap: 4px;
-  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  background: linear-gradient(to bottom, rgba(11,11,15,.96) 70%, rgba(11,11,15,0));
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--top-h);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 0 20px 0 24px;
+  background: rgba(11,11,15,.97); border-bottom: 1px solid var(--line);
 }
-/* the bar holds its line (v0.11.31, §123). The date and the till never
-   break in the middle, and the button and the till never give way. When
-   the bar is short of room the left block gives: first the date drops
-   under the name as a whole, then the name is cut with three dots, and
-   on the narrowest screens the date is cut last. */
-.tb-left { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 1px; min-width: 0; }
+.tb-left { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .tb-company {
   font-weight: 800; font-size: .74rem; letter-spacing: .3em; color: var(--cyan);
   border: 1px solid color-mix(in srgb, var(--cyan) 50%, transparent); border-radius: 4px; padding: .18em .45em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.tb-week { font-size: .8rem; color: var(--ink-dim); letter-spacing: .06em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tb-right { display: flex; align-items: center; gap: 12px; }
-.tb-budget { font-size: .8rem; font-weight: 700; color: var(--gold); letter-spacing: .04em; white-space: nowrap; }
-.tb-menu { font-size: 1.3rem; color: var(--ink-dim); padding: 2px 6px; }
+.tb-week { font-size: .86rem; color: var(--ink-dim); letter-spacing: .06em; font-weight: 600; white-space: nowrap; }
+.tb-right { display: flex; align-items: center; gap: 16px; }
+.tb-budget { font-size: .9rem; font-weight: 700; color: var(--gold); letter-spacing: .04em; white-space: nowrap; }
+.tb-menu { font-size: 1.3rem; color: var(--ink-dim); padding: 2px 8px; border-radius: 6px; }
+.tb-menu:hover { color: var(--ink); background: var(--surface); }
 
-#screen {
-  padding: calc(env(safe-area-inset-top) + 58px) 0 calc(var(--nav-h) + 28px);
-  min-height: 100vh;
-  animation: screen-in .22s ease;
+/* the sidebar (v0.12.0, §146): every section and every page of it, always in view */
+#sidenav {
+  position: fixed; top: var(--top-h); bottom: 0; left: 0; z-index: 25; width: var(--side-w);
+  overflow-y: auto; padding: 14px 10px 18px;
+  background: var(--bg2); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 6px;
 }
-@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } }
+.sn-sec { border-radius: 10px; padding: 2px 0 4px; }
+.sn-sec.here { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.sn-head {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+  font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim);
+}
+.sn-head .nav-ico { font-size: 1rem; width: 1.2em; text-align: center; }
+.sn-head kbd { margin-left: auto; opacity: .7; }
+.sn-head:hover { color: var(--ink); background: var(--surface); }
+.sn-sec.here .sn-head { color: var(--ink); }
+.sn-sec.here .sn-head .nav-ico { color: var(--era2); text-shadow: 0 0 14px color-mix(in srgb, var(--era2) 70%, transparent); }
+.sn-head.active { background: var(--surface2); }
+.sn-subs { display: flex; flex-direction: column; padding: 0 0 2px 34px; }
+.sn-sub {
+  display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; border-radius: 7px;
+  font-size: .82rem; font-weight: 600; color: var(--ink-dim);
+}
+.sn-sub:hover { color: var(--ink); background: var(--surface2); }
+.sn-sub.on { color: var(--ink); background: var(--surface2); box-shadow: inset 2px 0 0 var(--era2); }
+.sn-count { margin-left: auto; font-size: .66rem; font-weight: 800; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.sn-count.hot { color: #fff; background: var(--magenta); border-radius: 999px; padding: 1px 7px; }
+.sn-foot { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--line); font-size: .68rem; color: var(--ink-faint); line-height: 2; }
 
-#bottomnav {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-  display: flex;
-  background: rgba(14,14,20,.92); backdrop-filter: blur(14px);
-  border-top: 1px solid var(--line);
-  padding-bottom: env(safe-area-inset-bottom);
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-}
-#bottomnav button {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--ink-faint); transition: color .15s;
-}
-#bottomnav button .nav-ico { font-size: 1.05rem; line-height: 1; }
-#bottomnav button.active { color: var(--ink); }
-#bottomnav button.active .nav-ico { color: var(--era2); text-shadow: 0 0 14px color-mix(in srgb, var(--era2) 70%, transparent); }
+#screen { min-height: 100vh; padding: 40px 24px 64px; }
+body.in-game #screen { margin-left: var(--side-w); padding: calc(var(--top-h) + 22px) 28px 72px; }
+#screen > .page { animation: screen-in .18s ease; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(4px); } }
+/* one column of reading width for a page that reads down; a page laid out in columns takes the screen */
+.page { max-width: 980px; margin: 0 auto; }
+.page.wide { max-width: 1440px; }
+.page.solo { max-width: 640px; }
+.page-head { display: flex; align-items: baseline; gap: 14px; padding: 0 16px 6px; }
+.ph-sec { font-size: .66rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; color: var(--era2); }
+.ph-title { font-size: 1.7rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
+
+/* Today on a monitor: what is owed on the left, what stands on the right */
+.desk-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 0 12px; align-items: start; }
+.desk-side > .kicker:first-child, .desk-main > .kicker:first-child { margin-top: 10px; }
+@media (max-width: 1180px) { .desk-cols { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } }
 
 #advance-btn {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 7px;
   background: linear-gradient(120deg, var(--era1), var(--era2));
-  color: #fff; font-weight: 800; font-size: .68rem; letter-spacing: .12em;
-  padding: 9px 15px; border-radius: 999px;
+  color: #fff; font-weight: 800; font-size: .74rem; letter-spacing: .12em;
+  padding: 10px 16px 10px 20px; border-radius: 999px;
   box-shadow: 0 3px 14px color-mix(in srgb, var(--era2) 40%, transparent);
-  transition: transform .12s ease;
+  transition: transform .12s ease, filter .12s ease;
 }
+#advance-btn:hover { filter: brightness(1.12); }
 #advance-btn:active { transform: scale(.96); }
 .adv-arrow { font-size: .85rem; }
-/* at 400 and under the date is always under the name: at that width it
-   fitted beside it only while the till had three digits, and a bar that
-   changes shape as the till grows reads as a fault */
-@media (max-width: 400px) {
-  .tb-week { flex-basis: 100%; }
-}
-/* a narrow screen takes the room from the button's padding before it
-   takes it from anyone's words: a little under 375, and under 350 more,
-   with the space between the till and the menu */
-@media (max-width: 374px) {
-  #advance-btn { padding: 9px 12px; }
-}
-@media (max-width: 349px) {
-  .tb-right { gap: 6px; }
-  #advance-btn { padding: 9px 10px; letter-spacing: .06em; }
-}
+.adv-key { font-size: .58rem; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; background: rgba(0,0,0,.22); font-weight: 700; }
 
 /* ---------- shared primitives ---------- */
 .pad { padding: 0 16px; }
@@ -157,6 +174,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: var(--surface2); border: 1px solid var(--line); color: var(--ink);
   transition: transform .1s;
 }
+.btn:hover { border-color: color-mix(in srgb, var(--ink) 30%, var(--line)); filter: brightness(1.1); }
 .btn:active { transform: scale(.97); }
 .btn.primary { background: linear-gradient(120deg, var(--era1), var(--era2)); border: none; color: #fff; }
 .btn.ghost { background: transparent; }
@@ -217,13 +235,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* inbox rows */
 .mail {
-  display: flex; gap: 11px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+  display: flex; gap: .6875rem; padding: 12px 16px; border-bottom: 1px solid var(--line);
   font-size: .86rem; line-height: 1.45; color: var(--ink);
 }
 .mail .m-tag {
   flex: none; margin-top: 2px;
   font-size: .58rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--ink-faint); width: 62px;
+  color: var(--ink-faint); width: 3.875rem;
 }
 .mail.urgent .m-tag { color: var(--magenta); }
 .mail.unread { background: color-mix(in srgb, var(--surface) 55%, transparent); }
@@ -242,12 +260,14 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .roll-word { margin-top: 3px; font-size: .72rem; color: var(--ink-dim); }
 /* a letter of several lines: each after the first on its own, a little apart (v0.11.46, §139) */
 .mail .m-line { display: block; margin-top: 7px; }
-/* a letter's tag is one word (v0.11.33, §125). The letter starts 73 px in, as
-   on every mail row. A word that would come within 4 px of it takes the line,
-   whole, and the letter starts under it, in its own column. */
-.mail.letter { flex-wrap: wrap; gap: 0 4px; }
+/* a letter's tag is one word (v0.11.33, §125). The letter starts 4.5625rem in
+   (73 px at 16 px type), as on every mail row. A word that would come within
+   .25rem of it takes the line, whole, and the letter starts under it, in its
+   own column. Since v0.12.0 (§146) the type grows with the screen, so the
+   columns are in rem and grow with it: a tag sits the same way at every width. */
+.mail.letter { flex-wrap: wrap; gap: 0 .25rem; }
 .mail.letter .m-tag { width: auto; }
-.mail.letter > div { flex-basis: calc(100% - 73px); margin-left: auto; }
+.mail.letter > div { flex-basis: calc(100% - 4.5625rem); margin-left: auto; }
 
 /* objective banner */
 .objective {
@@ -262,7 +282,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .objective .o-meta { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
 /* calendar strip */
-.calstrip { display: flex; gap: 9px; overflow-x: auto; padding: 4px 16px 8px; scrollbar-width: none; }
+.calstrip { display: flex; flex-wrap: wrap; gap: 9px; overflow: visible; padding: 4px 16px 8px; scrollbar-width: none; }
 .calstrip::-webkit-scrollbar { display: none; }
 .calcard {
   flex: none; min-width: 116px; border-radius: 12px; padding: 10px 12px;
@@ -309,11 +329,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .seg button.on.rest { color: var(--cyan); }
 .seg button.on.heavy { color: var(--magenta); }
-/* under 360 px a tab gives up padding and letter-spacing, so the Desk's five
-   still fit one line on a 320 px phone */
-@media (max-width: 359px) {
-  .seg button { padding-left: 2px; padding-right: 2px; letter-spacing: .02em; }
-}
+.seg button:not(.on):hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 60%, transparent); }
 
 .focus-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .focus-chips .chip.on { background: color-mix(in srgb, var(--era1) 26%, var(--surface2)); color: var(--ink); border-color: var(--era1); }
@@ -332,7 +348,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 .group-hero .g-status { font-size: .62rem; font-weight: 800; letter-spacing: .28em; text-transform: uppercase; color: var(--era2); }
 .group-hero .g-name { font-size: clamp(2.6rem, 14vw, 4rem); font-weight: 900; letter-spacing: -.02em; line-height: .95; margin: 6px 0 4px; }
-.member-strip { display: flex; gap: 9px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+.member-strip { display: flex; flex-wrap: wrap; gap: 9px; overflow: visible; padding: 10px 16px; scrollbar-width: none; }
 .member-strip::-webkit-scrollbar { display: none; }
 .member-cell { flex: none; width: 76px; text-align: center; }
 .member-cell .portrait { margin: 0 auto; }
@@ -340,8 +356,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .member-cell .mc-role { font-size: .56rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--era2); margin-top: 2px; }
 
 /* builder */
-.pick-grid { display: flex; flex-wrap: wrap; gap: 9px; padding: 4px 16px; }
-.pick-cell { width: calc(33.33% - 6px); border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 9px; text-align: center; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; padding: 4px 16px; }
+.pick-cell { width: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 9px; text-align: center; }
 .pick-cell.on { border-color: var(--era2); box-shadow: 0 0 0 1px var(--era2), 0 4px 18px color-mix(in srgb, var(--era2) 30%, transparent); }
 .pick-cell .portrait { margin: 0 auto; }
 .pick-cell .pc-name { font-size: .68rem; font-weight: 700; margin-top: 6px; line-height: 1.15; }
@@ -372,7 +388,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .alloc-row input[type=range] { flex: 1; accent-color: var(--era2); }
 .alloc-row .a-val { width: 40px; text-align: right; font-size: .78rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-.concept-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 6px; scrollbar-width: none; }
+.concept-scroll { display: flex; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 4px 16px 6px; scrollbar-width: none; }
 .concept-scroll::-webkit-scrollbar { display: none; }
 .concept-pill { flex: none; }
 .concept-pill.on { background: color-mix(in srgb, var(--era1) 30%, var(--surface2)); color: var(--ink); border-color: var(--era1); }
@@ -481,38 +497,45 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 #modal-root:empty { display: none; }
 .modal-scrim {
   position: fixed; inset: 0; z-index: 50; background: rgba(5,5,9,.72); backdrop-filter: blur(6px);
-  display: flex; align-items: flex-end; justify-content: center;
+  display: flex; align-items: center; justify-content: center; padding: 32px;
   animation: scrim-in .2s ease;
 }
 @keyframes scrim-in { from { opacity: 0; } }
 .modal-sheet {
-  width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
-  background: var(--bg2); border-radius: 22px 22px 0 0; border: 1px solid var(--line); border-bottom: none;
-  padding: 10px 0 calc(24px + env(safe-area-inset-bottom));
-  animation: sheet-in .28s cubic-bezier(.2,.9,.3,1);
+  position: relative; width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto;
+  background: var(--bg2); border-radius: 18px; border: 1px solid var(--line);
+  padding: 20px 0 24px; box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  animation: sheet-in .22s cubic-bezier(.2,.9,.3,1);
 }
-@keyframes sheet-in { from { transform: translateY(60px); opacity: .4; } }
-.modal-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 14px; }
-.modal-title { font-size: 1.3rem; font-weight: 900; letter-spacing: -.01em; padding: 0 18px 4px; }
+@keyframes sheet-in { from { transform: translateY(14px); opacity: .4; } }
+.modal-x {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 8px;
+  font-size: 1.2rem; line-height: 1; color: var(--ink-dim);
+}
+.modal-x:hover { color: var(--ink); background: var(--surface2); }
+.modal-title { font-size: 1.3rem; font-weight: 900; letter-spacing: -.01em; padding: 0 56px 6px 20px; }
 .modal-body { padding: 0 2px; }
 
 /* toast */
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px); z-index: 60;
+  bottom: 28px; z-index: 60;
   background: var(--surface2); border: 1px solid var(--line); border-radius: 18px;
   /* a reply is read (v0.11.27, §119): it wraps where it used to be cut at one line, and it never takes a tap */
   padding: 10px 18px; font-size: .8rem; font-weight: 600; line-height: 1.4; text-align: center;
-  width: max-content; max-width: 90vw; pointer-events: none;
+  width: max-content; max-width: min(640px, 70vw); pointer-events: none;
   animation: toast-in .25s ease;
   box-shadow: 0 8px 30px rgba(0,0,0,.5);
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+body.in-game .toast { left: calc(50% + var(--side-w) / 2); }
 .toast.bad { border-color: color-mix(in srgb, var(--danger) 50%, transparent); color: var(--danger); }
 
 /* back header for pushed views */
 .pushbar { display: flex; align-items: center; gap: 8px; padding: 2px 10px 8px; }
 .pushbar .btn { border: none; background: none; font-size: .72rem; color: var(--ink-dim); padding: 8px; }
+.pushbar .btn:hover { color: var(--ink); filter: none; }
+.pushbar .pb-what { font-size: .62rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-faint); }
 
 /* week-report sheet list */
 .report-list .mail { border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
@@ -544,14 +567,6 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 /* long answers stack (v0.11.9): one answer a row, instead of a column each */
 .war-card .w-actions.stack { flex-direction: column; }
 .war-card .w-actions.stack .btn { flex: 0 0 auto; width: 100%; line-height: 1.35; }
-
-/* landscape / tablet: center the phone column */
-@media (min-width: 700px) {
-  #screen, #topbar, #bottomnav { max-width: 560px; margin-left: auto; margin-right: auto; }
-  #topbar { left: 50%; transform: translateX(-50%); width: 100%; }
-  #bottomnav { left: 50%; transform: translateX(-50%); border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
-  body { background: #060609; }
-}
 
 /* Back-navigation marker (v0.8.1): the row you just came from glows
    briefly so you never lose your place in a long list */

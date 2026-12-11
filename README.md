@@ -1,6 +1,6 @@
 # K-Pop Agency Manager
 
-A mobile-first career management simulation set inside a fictional Korean
+A PC career management simulation set inside a fictional Korean
 entertainment company. You are an A&R Manager with a boss, a budget, a
 deadline — and a roster of procedurally generated people you will never
 fully know. Scout, sign, train, assemble, debut. The public decides the
@@ -12,14 +12,16 @@ a fog that narrows with observation but never lifts.
 
 ## Play
 
-Static site, no build step. Serve the repo root and open it on a phone
-(or a ~390px viewport):
+Static site, no build step. Serve the repo root and open it in a desktop
+browser, on a screen 1280 px wide or more. Phones are not supported since
+v0.12.0 (`docs/BIBLE.md` §146).
 
 ```bash
 npx http-server .   # or: python3 -m http.server
 ```
 
-Installable as a PWA; autosaves every week advance.
+Installable from the browser; autosaves every week advance. Keys: `Space` advances the week, `1` to `5`
+open the five sections, `Esc` closes a dialog or goes back.
 
 ## Develop
 
@@ -32,9 +34,9 @@ The ship ritual, in order:
 node tools/run_battery.js                             # test battery (accreting suites)
 node tools/harness.js 40                              # headless soak + observatory census
 NODE_PATH=$(npm root -g) node test/e2e_walkthrough.js # real-browser full-career walkthrough
-NODE_PATH=$(npm root -g) node test/e2e_topbar.js      # real-browser check of the top bar at phone widths
-NODE_PATH=$(npm root -g) node test/e2e_mail.js        # real-browser check of the mail rows at phone widths
-NODE_PATH=$(npm root -g) node test/e2e_strips.js      # real-browser check of the strips of tabs from 280 px up
+NODE_PATH=$(npm root -g) node test/e2e_topbar.js      # real-browser check of the top bar, the sidebar and the keys at monitor widths
+NODE_PATH=$(npm root -g) node test/e2e_mail.js        # real-browser check of the mail rows at monitor widths
+NODE_PATH=$(npm root -g) node test/e2e_strips.js      # real-browser check of the sidebar and the strips of tabs at monitor widths
 node tools/version_lockstep.js                        # version agreement checker
 ```
 

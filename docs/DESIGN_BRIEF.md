@@ -2,6 +2,13 @@
 
 *The owner's founding document (extracted from KPop_Agency_Manager_Design_Brief4.docx).*
 
+*Amended by the owner, 2026-12-11 (`BIBLE.md` §146): "We need to migrate the
+game to PC. It's far too ambitious for mobile at this point." The game is now
+designed for a computer screen 1280 px wide and up, in a desktop browser and
+as a downloadable app; phones are retired. Where the brief below says mobile
+first, portrait, thumb-friendly or a bottom navigation bar, §146 governs. The
+rest of the brief stands.*
+
 Game Design & Implementation Brief
 Mobile-first management simulation • Working document for Claude Code / Fable
 THE FANTASY: Find raw talent, develop people, assemble groups, survive executive demands, and build the next generation-defining act—without ever reducing the cast to an Overall rating.

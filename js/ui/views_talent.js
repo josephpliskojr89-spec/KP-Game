@@ -9,11 +9,7 @@
   UI.renderTalent = function (state, sub) {
     sub = sub || 'roster';
     const html = [];
-    html.push('<div class="pad" style="margin-top:2px"><div class="seg">' +
-      '<button class="' + (sub === 'roster' ? 'on' : '') + '" data-action="talent-sub" data-sub="roster">Roster (' + state.roster.length + ')</button>' +
-      '<button class="' + (sub === 'training' ? 'on' : '') + '" data-action="talent-sub" data-sub="training">Training</button>' +
-      '<button class="' + (sub === 'board' ? 'on' : '') + '" data-action="talent-sub" data-sub="board">Board (' + state.prospects.length + ')</button>' +
-      '</div></div>');
+    // the pages of Talent are in the sidebar (v0.12.0, §146), with the roster's and the board's counts
     if (sub === 'roster') {
       html.push(radarCard(state));   // on the radar (from Today since v0.10.41, §89 D15)
       state.roster.map(id => state.people[id]).forEach(p => html.push(rosterRow(state, p)));

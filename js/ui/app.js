@@ -56,8 +56,9 @@
     if (App.mode === 'game' && s && KP.chapterPending && KP.chapterPending(s)) App.mode = 'epilogue';
     if (App.mode !== 'game' || !s) {
       setChrome(false);
-      el.innerHTML = App.mode === 'epilogue' && s ? UI.renderEpilogue(s, App._chapter)
-        : App.mode === 'newcareer' ? UI.renderNewCareer(App._door || 'current') : UI.renderTitle(KP.saveMeta(null));
+      // the title, the new career and the epilogue stand alone in the middle of the screen (v0.12.0, §146)
+      el.innerHTML = '<div class="page solo">' + (App.mode === 'epilogue' && s ? UI.renderEpilogue(s, App._chapter)
+        : App.mode === 'newcareer' ? UI.renderNewCareer(App._door || 'current') : UI.renderTitle(KP.saveMeta(null))) + '</div>';
       window.scrollTo(0, 0);
       App._lastSig = 'title';
       return;
@@ -72,28 +73,9 @@
     const viewScroll = window.scrollY;
 
     if (!App.view || !App.view.type) UI.setEra(null);
-    if (App.view && App.view.type === 'dossier') el.innerHTML = UI.renderDossier(s, App.view.id, App.dossierTab);
-    else if (App.view && App.view.type === 'builder') el.innerHTML = UI.renderBuilder(s, App.builderDraft);
-    else if (App.view && App.view.type === 'results') el.innerHTML = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button></div>' + UI.renderResults(s, App.view.id);
-    else if (App.view && App.view.type === 'company') el.innerHTML = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button></div>' + UI.renderCompany(s);
-    else if (App.view && App.view.type === 'rivalact') {
-      el.innerHTML = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button></div>' +
-        UI.renderRivalAct(s, App.view.id);
-    }
-    else if (App.view && App.view.type === 'grouppage') {
-      const gp = KP.groupById(s, App.view.id);
-      el.innerHTML = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button></div>' +
-        (gp ? UI.renderGroupPage(s, gp) : '<div class="card">Group not found.</div>');
-    }
-    else if (App.tab === 'desk') el.innerHTML = UI.renderDesk(s, App.deskSub);
-    else if (App.tab === 'talent') el.innerHTML = UI.renderTalent(s, App.talentSub);
-    else if (App.tab === 'groups') el.innerHTML = UI.renderGroups(s);
-    else if (App.tab === 'studio') el.innerHTML = UI.renderStudio(s, App.studioDraft);
-    else if (App.tab === 'industry') el.innerHTML = UI.renderIndustry(s, App.industrySub, App.industryChart);
+    el.innerHTML = '<div class="page' + (pageWide() ? ' wide' : '') + '">' + pageHtml(s) + '</div>';
+    renderSideNav(s);
 
-    document.querySelectorAll('#bottomnav button').forEach(b => {
-      b.classList.toggle('active', b.dataset.nav === App.tab && !App.view);
-    });
     const wl = KP.weekLabel(s.week);
     document.getElementById('tb-week').textContent = wl.text;
     document.getElementById('tb-budget').textContent = '₩ ' + s.budget;
@@ -122,8 +104,90 @@
   };
 
   function setChrome(on) {
-    ['topbar', 'bottomnav'].forEach(id => { document.getElementById(id).hidden = !on; });
+    ['topbar', 'sidenav'].forEach(id => { document.getElementById(id).hidden = !on; });
     document.getElementById('advance-btn').hidden = !on;
+    // the PC frame (v0.12.0, §146): the sidebar and the bar take their room only while a career is open
+    if (document.body && document.body.classList) document.body.classList.toggle('in-game', !!on);
+  }
+
+  // ---- the PC frame (v0.12.0, §146) ---------------------------------------
+  // Owner: "We need to migrate the game to PC. It's far too ambitious for mobile at this point." Every section and
+  // every page of it is in the sidebar on the left, always in view; the page is titled; a pushed page keeps its back bar
+  const SECTIONS = [
+    { tab: 'desk', ico: '◈', label: 'Desk' },
+    { tab: 'talent', ico: '☆', label: 'Talent' },
+    { tab: 'groups', ico: '♫', label: 'Groups' },
+    { tab: 'studio', ico: '◉', label: 'Studio' },
+    { tab: 'industry', ico: '▤', label: 'Industry' },
+  ];
+  const SUBS = {
+    desk: { action: 'desk-sub', key: 'deskSub', pages: [['today', 'Today'], ['offers', 'Offers'], ['building', 'Building'], ['content', 'Content'], ['record', 'Record']] },
+    talent: { action: 'talent-sub', key: 'talentSub', pages: [['roster', 'Roster'], ['training', 'Training'], ['board', 'Board']] },
+    industry: { action: 'industry-sub', key: 'industrySub', pages: [['scene', 'Scene'], ['chart', 'Charts'], ['feed', 'Feed']] },
+  };
+  App.SECTIONS = SECTIONS.map(x => x.tab);
+  const PUSHED = { dossier: 'File', builder: 'New lineup', results: 'Results', company: 'The company', rivalact: 'Rival act', grouppage: 'Group' };
+  const subOf = tab => { const d = SUBS[tab]; if (!d) return null; const v = App[d.key] === 'fandom' ? 'feed' : App[d.key]; return d.pages.find(x => x[0] === v) ? v : d.pages[0][0]; };
+  // what a page counts beside its name: the decisions waiting on Today, the offers on the table, the roster and the board
+  function navCount(s, tab, page) {
+    if (tab === 'desk' && page === 'today') return { n: (s.scenes || []).filter(sc => !(KP.offerSceneKinds && KP.offerSceneKinds.includes(sc.kind))).length, hot: true };
+    if (tab === 'desk' && page === 'offers') return { n: KP.offersRead ? KP.offersRead(s).count : 0, hot: true };
+    if (tab === 'talent' && page === 'roster') return { n: s.roster.length };
+    if (tab === 'talent' && page === 'board') return { n: s.prospects.length };
+    return { n: 0 };
+  }
+  function renderSideNav(s) {
+    const nav = document.getElementById('sidenav');
+    if (!nav) return;
+    nav.innerHTML = SECTIONS.map((x, i) => {
+      const here = App.tab === x.tab;
+      const d = SUBS[x.tab];
+      const subs = d ? '<div class="sn-subs">' + d.pages.map(pg => {
+        const c = navCount(s, x.tab, pg[0]);
+        return '<button class="sn-sub' + (here && !App.view && subOf(x.tab) === pg[0] ? ' on' : '') + '" data-action="' + d.action + '" data-sub="' + pg[0] + '">' + pg[1] +
+          (c.n ? '<span class="sn-count' + (c.hot ? ' hot' : '') + '">' + c.n + '</span>' : '') + '</button>';
+      }).join('') + '</div>' : '';
+      return '<div class="sn-sec' + (here ? ' here' : '') + '"><button class="sn-head' + (here && !App.view ? ' active' : '') + '" data-nav="' + x.tab + '">' +
+        '<span class="nav-ico">' + x.ico + '</span>' + x.label + '<kbd>' + (i + 1) + '</kbd></button>' + subs + '</div>';
+    }).join('') +
+      '<div class="sn-foot"><div><kbd>1</kbd>–<kbd>5</kbd> sections</div><div><kbd>Space</kbd> advance the week</div><div><kbd>Esc</kbd> close or go back</div></div>';
+  }
+  // the pages that use a monitor's width in columns; every other page reads in one column of reading width
+  function pageWide() {
+    return !App.view && App.tab === 'desk' && subOf('desk') === 'today';
+  }
+  function pageHtml(s) {
+    const back = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button><span class="pb-what">' + (App.view ? PUSHED[App.view.type] || '' : '') + '</span></div>';
+    if (App.view && App.view.type === 'dossier') return UI.renderDossier(s, App.view.id, App.dossierTab);
+    if (App.view && App.view.type === 'builder') return UI.renderBuilder(s, App.builderDraft);
+    if (App.view && App.view.type === 'results') return back + UI.renderResults(s, App.view.id);
+    if (App.view && App.view.type === 'company') return back + UI.renderCompany(s);
+    if (App.view && App.view.type === 'rivalact') return back + UI.renderRivalAct(s, App.view.id);
+    if (App.view && App.view.type === 'grouppage') {
+      const gp = KP.groupById(s, App.view.id);
+      return back + (gp ? UI.renderGroupPage(s, gp) : '<div class="card">Group not found.</div>');
+    }
+    const sec = SECTIONS.find(x => x.tab === App.tab) || SECTIONS[0];
+    const d = SUBS[sec.tab], sub = subOf(sec.tab);
+    const head = '<div class="page-head"><span class="ph-sec">' + sec.label + '</span>' +
+      (d ? '<h1 class="ph-title">' + d.pages.find(x => x[0] === sub)[1] + '</h1>' : '<h1 class="ph-title">' + sec.label + '</h1>') + '</div>';
+    if (App.tab === 'talent') return head + UI.renderTalent(s, App.talentSub);
+    if (App.tab === 'groups') return head + UI.renderGroups(s);
+    if (App.tab === 'studio') return head + UI.renderStudio(s, App.studioDraft);
+    if (App.tab === 'industry') return head + UI.renderIndustry(s, App.industrySub, App.industryChart);
+    return head + UI.renderDesk(s, App.deskSub);
+  }
+  // a page of a section, from the sidebar or a pointer in a page: the section opens on it. Within the section the
+  // page turns and nothing else moves, as the old bar of pages did
+  function openPage(tab, key, sub) {
+    App[key] = sub;
+    if (App.tab !== tab || App.view) go(tab); else App.render();
+  }
+  function back() {
+    const frame = App.stack.pop() || { view: null, scroll: 0, mark: null };
+    App.view = frame.view;
+    App._restore = frame;
+    App.render();
   }
 
   // push-view navigation (v0.8.1): a real stack, so Back returns to the
@@ -175,7 +239,6 @@
     App.save();
     // the page read itself (v0.11.0): the epilogue is the next screen
     if (KP.chapterPending && KP.chapterPending(s)) { App.mode = 'epilogue'; App.render(); return; }
-    const urgent = notes.filter(n => n.urgent);
     const resolved = KP.groups(s).find(g => g.results && g.results.week === s.week);
     App.render();
     if (resolved) {
@@ -193,7 +256,6 @@
     } else {
       UI.toast('A quiet week.');
     }
-    if (urgent.length) navigator.vibrate && navigator.vibrate(30);
   }
 
   // ---- action dispatch -------------------------------------------------
@@ -283,21 +345,15 @@
       case 'advance': advance(); break;
       case 'noop': break;   // sheet body: swallow so the scrim doesn't close
       case 'close-modal': UI.closeModal(); break;
-      case 'back': {
-        const frame = App.stack.pop() || { view: null, scroll: 0, mark: null };
-        App.view = frame.view;
-        App._restore = frame;
-        App.render();
-        break;
-      }
+      case 'back': back(); break;
       case 'open-system': systemSheet(); break;
-      case 'talent-sub': App.talentSub = t.dataset.sub; App.render(); break;
-      case 'desk-sub': App.deskSub = t.dataset.sub; App.render(); break;
+      case 'talent-sub': openPage('talent', 'talentSub', t.dataset.sub); break;
+      case 'desk-sub': openPage('desk', 'deskSub', t.dataset.sub); break;
       case 'fold-toggle': App.foldOpen = !App.foldOpen; App.render(); break;   // below the fold (v0.11.44, §137)
       case 'roll-toggle': App.rollOpen = !App.rollOpen; App.render(); break;   // the roll of who has sat (v0.11.47, §140)
       case 'settled-toggle': App.settledOpen = !App.settledOpen; App.render(); break;   // every settled promise (v0.11.49, §142)
       case 'dossier-tab': App.dossierTab = t.dataset.tab; App.render(); break;
-      case 'industry-sub': App.industrySub = t.dataset.sub; App.render(); break;
+      case 'industry-sub': openPage('industry', 'industrySub', t.dataset.sub); break;
       case 'industry-chart': App.industryChart = t.dataset.chart; App.render(); break;
       // the one desk (v0.10.41, §89 D14–15): a pointer from a push-view to
       // a tab's sub-page, the feed's barricade filter, the locked-topics fold
@@ -1465,6 +1521,30 @@
       reader.readAsText(t.files[0]);
     }
   });
+
+  // ---- the keys (v0.12.0, §146) -------------------------------------------
+  // 1 to 5 open the sections, Space advances the week, Escape closes a dialog or goes back. Nothing is read while a
+  // name is being typed, and Space advances once for each press: a key held down does not run the weeks
+  App.onKey = function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tg = e.target || {};
+    const tag = String(tg.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || !!tg.isContentEditable;
+    const dialog = !!document.querySelector('#modal-root .modal-scrim');
+    if (e.key === 'Escape') {
+      if (dialog) { UI.closeModal(); e.preventDefault(); }
+      else if (App.mode === 'game' && App.view && !typing) { back(); e.preventDefault(); }
+      return;
+    }
+    if (typing || dialog || App.mode !== 'game' || !App.state) return;
+    if (/^[1-5]$/.test(e.key)) { go(App.SECTIONS[Number(e.key) - 1]); e.preventDefault(); return; }
+    if (e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      const b = document.getElementById('advance-btn');
+      if (!e.repeat && b && !b.hidden) advance();
+    }
+  };
+  document.addEventListener('keydown', e => App.onKey(e));
 
   // ---- boot ------------------------------------------------------------
   window.addEventListener('load', () => {

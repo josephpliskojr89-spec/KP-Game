@@ -105,18 +105,11 @@
     // brands, the bills, the broadcasters — wait on their own tab with the
     // count on it; Today keeps the decisions
     const offersRead = KP.offersRead ? KP.offersRead(state) : { count: 0, fresh: 0 };
-    html.push('<div class="pad" style="margin-top:2px"><div class="seg">' +
-      '<button class="' + (sub === 'today' ? 'on' : '') + '" data-action="desk-sub" data-sub="today">Today</button>' +
-      '<button class="' + (sub === 'offers' ? 'on' : '') + '" data-action="desk-sub" data-sub="offers">Offers' +
-        (offersRead.count ? '<span class="badge">' + offersRead.count + '</span>' : '') + '</button>' +
-      '<button class="' + (sub === 'building' ? 'on' : '') + '" data-action="desk-sub" data-sub="building">Building</button>' +
-      '<button class="' + (sub === 'content' ? 'on' : '') + '" data-action="desk-sub" data-sub="content">Content</button>' +
-      '<button class="' + (sub === 'record' ? 'on' : '') + '" data-action="desk-sub" data-sub="record">Record</button>' +
-      '</div></div>');
-    if (sub === 'record') return html.join('') + renderRecord(state);
-    if (sub === 'building') return html.join('') + renderBuilding(state);
-    if (sub === 'content') return html.join('') + renderContent(state);
-    if (sub === 'offers') return html.join('') + renderOffers(state, offersRead);
+    // the pages of the Desk are in the sidebar (v0.12.0, §146), with the count of offers beside Offers
+    if (sub === 'record') return renderRecord(state);
+    if (sub === 'building') return renderBuilding(state);
+    if (sub === 'content') return renderContent(state);
+    if (sub === 'offers') return renderOffers(state, offersRead);
 
     // objective banner
     html.push('<div class="objective">' +
@@ -275,6 +268,9 @@
     // brands, the bills and the broadcasters' invitations — moved to their
     // own tab; Today keeps the decisions (the people, the tables, the money)
     // and says in one line how many offers wait
+    // Today on a monitor (v0.12.0, §146): what stands this week, the directive first and the clocks after it, is
+    // the right-hand column; what is owed, the decisions, the campaign and the letters, is the left
+    const side = html.splice(0);
     const rail = [];
     (state.scenes || []).forEach(sc => {
       if (KP.offerSceneKinds && KP.offerSceneKinds.includes(sc.kind)) return;
@@ -350,8 +346,8 @@
         KP.groups(state).some(g => g.debuted));
       if (worth) {
         if (gate.ok) {
-          html.push('<div class="kicker" style="margin-top:18px">The door</div>');
-          html.push('<div class="war-card held"><div class="w-flag">Your name is worth money now</div>' +
+          side.push('<div class="kicker" style="margin-top:18px">The door</div>');
+          side.push('<div class="war-card held"><div class="w-flag">Your name is worth money now</div>' +
             '<div class="w-text">Investors will back a label with you on the letterhead: a war chest of <b>' + gate.warChest + '</b>, raised on ' +
             (gate.honors.daesangs ? gate.honors.daesangs + ' daesang' + (gate.honors.daesangs > 1 ? 's' : '') + ', ' : '') +
             (gate.honors.bonsangs ? gate.honors.bonsangs + ' bonsang' + (gate.honors.bonsangs > 1 ? 's' : '') + ', ' : '') +
@@ -361,8 +357,8 @@
             'style="flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 10px;font-size:.85rem">' +
             '<button class="btn primary" data-action="found-label">Sign the papers</button></div></div>');
         } else {
-          html.push('<div class="kicker" style="margin-top:18px">The door</div>');
-          html.push('<div class="card" style="color:var(--ink-dim);font-size:.8rem;line-height:1.5">There is a version of your career where you leave and start your own label. Not yet: ' +
+          side.push('<div class="kicker" style="margin-top:18px">The door</div>');
+          side.push('<div class="card" style="color:var(--ink-dim);font-size:.8rem;line-height:1.5">There is a version of your career where you leave and start your own label. Not yet: ' +
             UI.esc(gate.reasons[0]) + '</div>');
         }
       }
@@ -373,11 +369,11 @@
     // close — the card that replaced 70 untrimmable notes a year
     const spot = KP.spotlightThisWeek ? KP.spotlightThisWeek(state) : [];
     if (spot.length) {
-      html.push('<div class="kicker">Up close</div>');
+      side.push('<div class="kicker">Up close</div>');
       spot.forEach(m => {
         const p = state.people[m.personId];
         if (!p) return;
-        html.push('<div class="card" data-action="open-dossier" data-id="' + p.id + '" style="display:flex;gap:12px;align-items:flex-start">' +
+        side.push('<div class="card" data-action="open-dossier" data-id="' + p.id + '" style="display:flex;gap:12px;align-items:flex-start">' +
           UI.portrait(p, 'sm') +
           '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:.9rem">' + UI.esc(KP.displayName(p)) +
           (m.choice ? ' <span class="chip">the call is on the Desk</span>' : '') + '</div>' +
@@ -407,7 +403,7 @@
       }
     }
 
-    return html.join('');
+    return '<div class="desk-cols"><div class="desk-main">' + html.join('') + '</div><aside class="desk-side">' + side.join('') + '</aside></div>';
   };
 
   // the record (owner request): past conversations and every promise —
