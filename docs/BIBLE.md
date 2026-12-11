@@ -19004,6 +19004,98 @@ lockstep 0.12.2.
 pushed pages and the Desk's other pages (§146).
 
 
+## §149 Groups and the Studio on a monitor (SHIPPED v0.12.3 — the owner's ruling, §146: the screens)
+
+The fourth piece of the move to PC. A group's page and the Studio were a
+phone's column in the middle of a monitor. On a career two years in, the
+first act's page ran 4,817 px at 1440 by 900, and its next step stood
+3,092 px down it. In the Studio a picked record's plan began 2,702 px
+down, under every demo and the commission, and the Lock button stood at
+4,441 px.
+
+**A live act's page stands in two columns** under its hero and its
+members. On the left is what is owed: the next step first, then the
+second life and the units, the room report and the pairs, the service
+map and the return window, then the discography, the credits and the
+door out. On the right is what the act stands on: the narrative, the
+fandom and its vote, the honours, the creative direction, the map, the
+road, the festival season, Japan, the trophy case, the rivalries and
+the dorm. On the same two careers the page is 3,518 and 2,773 px where
+it was 4,817 and 3,962, and the next step stands 543 and 565 px down,
+on the first screen.
+
+- The next step leads the left column. On a phone it came after the
+  room report. On a monitor the act's state is in the hero, and what to
+  do with the act is the first thing under it.
+- A concluded act's page is a record, short, and reads in one column as
+  it did.
+- A lineup just proposed stands in two columns as well, its creative
+  direction at the right. A page with nothing for the right column would
+  read in one column.
+
+**The Groups list.** Two or more acts stand side by side, three to a
+line at 1440, each card naming its members and its last release with
+its week and its peak. The new lineup and the boardroom stand in the
+grid beside them. Under one act's page those two stand side by side,
+and the concluded acts stand in a grid under their own head.
+
+**The Studio's planning room.** The demos are at the left. The picked
+record's plan is at the right: the title, the concept, the rehearsal,
+the record, the video, the promotion, the rollout, the pressing, the
+date and the Lock. The commission stands under the plan and the touring
+desk under that. With nothing picked, the plan's place says to pick a
+demo. The plan begins 290 px down where it began 2,702 and 2,074, and
+the Lock stands at 2,282 px where it stood at 4,441 and 3,813.
+
+- A pick made far down the list brings the plan's top into view under
+  the bar. The list scrolls with it; the picked demo stays marked.
+- The Studio's other rooms (the record in production, the road, the
+  rest, the promotion, the producers writing) are short and read in one
+  column as they did.
+
+**How a page asks for the width.** The Desk's Today and the Talent pages
+are wide by their place, as before (`pageWide`). A page that lays itself
+out in columns only in some states says so as it renders: `UI.wide`,
+set false before every render and true by a live act's page, the Groups
+list and the Studio's planning room. A page that does not ask reads in
+one column after one that did. The engine is untouched but for its
+version.
+
+**Assumptions the owner may overrule.**
+
+- *The next step first.* Covered above. The order inside each column is
+  otherwise the page's own.
+- *The commission under the plan.* With the commission at the left under
+  nine demos, the left column ran twice the right's length while nothing
+  was picked. The commission is the other way to a record, and it stands
+  where the record's plan does.
+
+**Checked.** The battery's suites read the pages' words and needed no
+change. A new browser test, `test/e2e_groups.js` (34), at 1280, 1366,
+1440, 1920 and 2560 px, a new career two weeks in: a live act's page in
+two columns from the same line, the hero over both, the next step
+leading the left, the room after it and the record after the room, the
+right column opening on the story or the fans and holding nothing owed,
+nothing out of its column; the new lineup and the boardroom side by
+side under it; two acts side by side, each card naming its members and
+its last release only when it has one, no act's name out of its card,
+a card opening its page; a concluded act's page in one column; the
+Studio's demos at the left and the plan at the right from the same
+line, the commission at the right, the plan asking for a pick; a pick
+of the last demo with the page scrolled to it bringing the plan's top
+into view, marked, the plan the picked record's; the Offers page in one
+column after the Studio; no page scrolling sideways. Broken on purpose
+seven ways in scratch copies (the Studio in one column, no scroll to
+the plan, the width never set back, the next step after the room, the
+grid in one column, a concluded page wide, the commission at the left)
+it failed each by name.
+Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34 and 33,
+lockstep 0.12.3.
+
+*Left for the next piece.* Industry, the pushed pages and the Desk's
+other pages (§146).
+
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -23841,6 +23933,25 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28 and 33,
 > lockstep 0.12.2.
 > Rode to main. Next piece: Groups and the Studio on a monitor.
+
+> **0.12.3 — Groups and the Studio on a monitor.** The fourth piece of
+> the move to PC (§146). §149: a live act's page stands in two columns
+> under its hero, what is owed at the left with the next step first,
+> what the act stands on at the right. The Groups list sets the acts
+> side by side, each card naming its members and its last release. The
+> Studio's planning room sets the demos at the left and the picked
+> record's plan at the right, the commission under the plan; a pick far
+> down the list brings the plan into view. On a career two years in the
+> next step moved from 3,092 px down the page to 543, the plan from
+> 2,702 to 290, the Lock from 4,441 to 2,282. A page that lays itself
+> out in columns in some states asks for the width as it renders. The
+> engine is untouched but for its version.
+> A new browser test for Groups and the Studio (34) at five monitor
+> widths; seven breaks caught by name.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34 and 33,
+> lockstep 0.12.3.
+> Rode to main. Next piece: Industry, the pushed pages and the Desk's
+> other pages on a monitor.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

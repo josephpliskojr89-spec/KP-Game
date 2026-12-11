@@ -11,20 +11,19 @@
     const all = KP.groups(state);
     const groups = all.filter(g => !g.retiredWeek);
     const gone = all.filter(g => g.retiredWeek && g.debuted);
+    // the concluded side by side too, as the living are (v0.12.3, §149)
     const archive = gone.length
-      ? '<div class="kicker" style="margin-top:16px">Concluded</div>' +
-        gone.map(g => archiveCard(state, g)).join('')
+      ? '<div class="kicker" style="margin-top:16px">Concluded</div><div class="group-grid">' +
+        gone.map(g => archiveCard(state, g)).join('') + '</div>'
       : '';
     const lineup = newLineupCard(state);
     const pitch = /pitch-mandate/.test(lineup) ? '' : pitchCard(state);   // the boardroom, once
     if (!groups.length) return renderNoGroup(state) + (state.project ? lineup : '') + pitch + archive;
-    if (groups.length === 1) return UI.renderGroupPage(state, groups[0]) + lineup + pitch + archive;
-    const html = [];
-    groups.forEach(g => html.push(groupCard(state, g)));
-    html.push(lineup);
-    html.push(pitch);
-    html.push(archive);
-    return html.join('');
+    // under one act's page, the new lineup and the boardroom stand side by side (v0.12.3, §149)
+    if (groups.length === 1) return UI.renderGroupPage(state, groups[0]) + (lineup + pitch ? '<div class="group-grid group-after">' + lineup + pitch + '</div>' : '') + archive;
+    // the acts side by side on a monitor (v0.12.3, §149), the new lineup and the boardroom beside them
+    UI.wide = true;
+    return '<div class="group-grid">' + groups.map(g => groupCard(state, g)).join('') + lineup + pitch + '</div>' + archive;
   };
 
   // the pitch upstairs (from Today since v0.10.41, §89 D15): a new act
@@ -106,9 +105,14 @@
     const status = g.debuted
       ? (g.prep ? 'Comeback in prep' : promoting ? 'Promoting' : g.hiatus ? 'On hiatus' : 'Active')
       : g.prep ? 'Debut in prep' : 'In development';
-    return '<div class="group-hero" data-action="open-grouppage" data-id="' + g.id + '" style="cursor:pointer">' +
+    // who is in it and the last record, so the list reads without opening a page (v0.12.3, §149)
+    const names = g.members.map(id => state.people[id]).filter(Boolean).map(p => UI.esc(KP.publicGiven(p))).join(' · ');
+    const last = (g.releases || []).length ? g.releases[g.releases.length - 1] : null;
+    return '<div class="group-hero group-card" data-action="open-grouppage" data-id="' + g.id + '" style="cursor:pointer">' +
       '<div class="g-status">' + UI.esc(status) + '</div>' +
-      '<div class="g-name" style="font-size:clamp(2rem,10vw,2.8rem)">' + UI.esc(g.name) + '</div>' +
+      '<div class="g-name">' + UI.esc(g.name) + '</div>' +
+      (names ? '<div class="g-line">' + names + '</div>' : '') +
+      (last ? '<div class="g-line">Last release “' + UI.esc(last.songTitle) + '” · ' + UI.esc(KP.weekLabel(last.week).text) + ' · peaked #' + last.chartPeak + '</div>' : '') +
       '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px">' +
       '<span class="chip">' + (g.type === 'solo' || g.members.length === 1 ? 'solo act' : g.members.length + ' members') + '</span>' +
       (g.debuted ? '<span class="chip ' + (g.popularity >= 58 ? 'hot' : '') + '">' + KP.popularityWord(g.popularity) + '</span>' : '') +
@@ -374,6 +378,10 @@
     }
     html.push(alumniStrip(state, g));   // who has left the lineup (v0.11.10, §101)
     html.push(endingCard(state, g));    // the last record, announced and owed (v0.11.11, §102)
+    // on a monitor the page runs in two columns under the hero (v0.12.3, §149): what the act stands on (the story,
+    // the fans, the map, the road, the rivals, the dorm) on the right; what is owed (the next step, the room, the
+    // record) on the left. These marks cut the list where the parts begin
+    const topEnd = html.length;
 
     // chemistry observations + frictions with their handles
     // what the public remembers about this group (v0.6.0)
@@ -551,6 +559,7 @@
         '<div style="font-size:.7rem;color:var(--ink-dim);margin-top:6px">Roommates shape chemistry both ways. A reshuffle separates the coldest pair — the sit-down’s domestic twin.</div></div>');
     }
 
+    const sideEnd = html.length;
     html.push('<div class="kicker">Room report</div>');
     KP.chemistryNotes(state, members).forEach(n => html.push('<div class="note">' + UI.esc(n) + '</div>'));
     // the stage, judged (v0.10.37): the act's rolling stage craft, in words
@@ -598,6 +607,7 @@
     html.push(UI.returnWindowCard(state, g));
 
     // status / next step
+    const nextStart = html.length;
     html.push('<div class="kicker">Next step</div>');
     if (g.prep) {
       const inW = g.prep.scheduledWeek - state.week;
@@ -709,6 +719,7 @@
     }
 
     // discography — the story so far, on the record
+    const recStart = html.length;
     if (g.releases && g.releases.length) {
       discography(state, g, html);
       // the writers' room (v0.9.7): the producers behind the records,
@@ -733,7 +744,13 @@
       html.push('<div class="pad" style="margin-top:20px"><button class="btn small ghost" style="border:1px solid var(--line);color:var(--ink-dim)" data-action="disband-group" data-id="' + g.id + '">' +
         (g.debuted ? (g.type === 'solo' ? 'Close the solo chapter' : 'Conclude team activities') : 'Dissolve the project') + '</button></div>');
     }
-    return html.join('');
+    const part = (a, b) => html.slice(a, b).join('');
+    const side = part(topEnd, sideEnd);
+    // the next step leads the left column; the room and the record follow it
+    const main = part(nextStart, recStart) + part(sideEnd, nextStart) + part(recStart);
+    if (!side) return part(0, topEnd) + main;
+    UI.wide = true;
+    return part(0, topEnd) + '<div class="desk-cols group-cols"><div class="desk-main">' + main + '</div><div class="desk-side">' + side + '</div></div>';
   }
 
   // ---- builder ---------------------------------------------------------

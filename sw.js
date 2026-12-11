@@ -1,7 +1,7 @@
 /* Service worker — cache key rides the version lockstep. */
 'use strict';
-const CACHE = 'kpam-0.12.2';
-const V = '0.12.2';
+const CACHE = 'kpam-0.12.3';
+const V = '0.12.3';
 const PRECACHE = [
   '.',
   'index.html',

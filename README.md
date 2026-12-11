@@ -59,11 +59,12 @@ NODE_PATH=$(npm root -g) node test/e2e_topbar.js      # real-browser check of th
 NODE_PATH=$(npm root -g) node test/e2e_mail.js        # real-browser check of the mail rows at monitor widths
 NODE_PATH=$(npm root -g) node test/e2e_strips.js      # real-browser check of the sidebar and the strips of tabs at monitor widths
 NODE_PATH=$(npm root -g) node test/e2e_talent.js      # real-browser check of the Talent pages at monitor widths
+NODE_PATH=$(npm root -g) node test/e2e_groups.js      # real-browser check of Groups and the Studio at monitor widths
 NODE_PATH=$(npm root -g) node test/e2e_desktop.js     # the desktop app, opened and played (needs desktop/ installed)
 node tools/version_lockstep.js                        # version agreement checker
 ```
 
-All nine must be green before a push. Every release appends a note to the
+All ten must be green before a push. Every release appends a note to the
 Bible's status ledger.
 
 ## Layout
@@ -71,7 +72,7 @@ Bible's status ledger.
 ```
 js/engine/   pure simulation (KP namespace, vm-testable, all tuning in constants.js)
 js/ui/       screens; render state, forward intents, own no simulation logic
-test/        battery suites + the six browser tests
+test/        battery suites + the seven browser tests
 tools/       battery runner, soak harness, lockstep checker
 desktop/     the desktop app: Electron window, file saves, build settings
 docs/        BIBLE.md (living spec + ledger), founding brief, process doc

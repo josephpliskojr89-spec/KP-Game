@@ -75,7 +75,10 @@
     const viewScroll = window.scrollY;
 
     if (!App.view || !App.view.type) UI.setEra(null);
-    el.innerHTML = '<div class="page' + (pageWide() ? ' wide' : '') + '">' + pageHtml(s) + '</div>';
+    // a page laid out in columns asks for the width as it renders (UI.wide, v0.12.3, §149)
+    UI.wide = false;
+    const body = pageHtml(s);
+    el.innerHTML = '<div class="page' + (pageWide() || UI.wide ? ' wide' : '') + '">' + body + '</div>';
     renderSideNav(s);
 
     const wl = KP.weekLabel(s.week);
@@ -154,8 +157,9 @@
     }).join('') +
       '<div class="sn-foot"><div><kbd>1</kbd>–<kbd>5</kbd> sections</div><div><kbd>Space</kbd> advance the week</div><div><kbd>Esc</kbd> close or go back</div></div>';
   }
-  // the pages that use a monitor's width in columns; every other page reads in one column of reading width
-  // the pages that run wide on a monitor: the Desk's Today, in two columns, and Talent's three pages (v0.12.2, §148)
+  // the pages that run wide on a monitor: the Desk's Today, in two columns, and Talent's three pages (v0.12.2, §148).
+  // A page that lays itself out in columns only in some states says so as it renders, by UI.wide: a live group's
+  // page, the Groups list and the Studio's planning room (v0.12.3, §149). Every other page reads in one column
   function pageWide() {
     return !App.view && ((App.tab === 'desk' && subOf('desk') === 'today') || App.tab === 'talent');
   }
@@ -1249,6 +1253,13 @@
         d.songId = t.dataset.id;
         d.conceptId = null; d.week = null;
         App.render();
+        // on a monitor the plan opens beside the demos (v0.12.3, §149): a pick made further down the list brings the
+        // plan's top into view under the bar
+        const plan = document.querySelector('.st-plan'), bar = document.getElementById('topbar');
+        if (plan && bar) {
+          const off = plan.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 12;
+          if (off < 0) window.scrollTo(0, window.scrollY + off);
+        }
         break;
       }
       case 'studio-concept': App.studioDraft.conceptId = t.dataset.id; App.render(); break;

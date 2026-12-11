@@ -326,8 +326,13 @@
     // the song camp (v0.10.5): the spend verb that summons a hotter sheet
     const campReady = state.week - (g.lastCampWeek || -999) >= KP.C.MARKET.campCooldown &&
       state.budget >= KP.C.MARKET.campCost;
+    // on a monitor the planning room runs in two columns under its head (v0.12.3, §149): the demos on the left;
+    // on the right the picked record's plan, the commission and the touring desk. These marks cut the list where
+    // the parts begin
+    const commStart = html.length;
     // the studio (v0.10.35): commission a record — the brief, the people, the fee
     html.push(commissionCard(state, g, KP.App.commDraft || (KP.App.commDraft = { lane: null, theme: null, producerId: null, writerId: null })));
+    const demoStart = html.length;
     html.push('<div class="kicker">Demos on the desk</div>');
     if (campReady) {
       html.push('<div class="pad" style="padding-top:0"><button class="btn small" data-action="song-camp" data-id="' + g.id + '">Hold a song camp · ' + KP.C.MARKET.campCost + '</button>' +
@@ -371,6 +376,7 @@
         '</div>');
     });
 
+    const planStart = html.length;
     if (sel) {
       // the company names the record (v0.8.4, owner request)
       html.push('<div class="kicker">The title</div>');
@@ -583,6 +589,7 @@
     }
 
     // --- the touring desk (v0.6.8): the other thing a calendar is for ---
+    const tourStart = html.length;
     const gate = KP.tourEligible(state, g);
     if (gate.ok) {
       const T = KP.C.TOUR;
@@ -623,7 +630,12 @@
         '<button class="btn primary" style="width:100%" data-action="tour-book"' + (td.legs.length ? '' : ' disabled') + '>Book the tour · ' + cost + '</button>' +
         '</div>');
     }
-    return html.join('');
+    const part = (a, b) => html.slice(a, b).join('');
+    const plan = part(planStart, tourStart) ||
+      '<div class="kicker">The plan</div><div class="card st-wait">Pick a demo. Its plan opens here: the title, the concept, the rollout and the date.</div>';
+    UI.wide = true;
+    return part(0, commStart) + '<div class="studio-cols"><div class="st-pick">' + part(demoStart, planStart) +
+      '</div><div class="st-plan">' + plan + part(commStart, demoStart) + part(tourStart) + '</div></div>';
   };
 
   // ---- results ---------------------------------------------------------
