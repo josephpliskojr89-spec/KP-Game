@@ -395,6 +395,10 @@ button.rh:hover, .rh.on { color: var(--ink); }
 /* Industry on a monitor (v0.12.4, §150): the two charts side by side */
 .chart-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
 .chart-col > .kicker:first-child, .scene-cols .desk-main > .kicker:first-child { margin-top: 10px; }
+/* the Desk's other pages on a monitor (v0.12.5, §151): the chairs in a grid; the Record's and Content's columns */
+.chair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 12px; padding: 0 16px; margin-bottom: 12px; align-items: start; }
+.chair-grid > .card { margin: 0; }
+.record-cols .desk-main > .kicker:first-child, .content-cols > div > .kicker:first-child { margin-top: 10px; }
 /* the Studio's planning room: the demos on the left; the picked record's plan, the commission and the touring desk on the right */
 .studio-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
 .st-pick > .kicker:first-child, .st-plan > .kicker:first-child { margin-top: 10px; }

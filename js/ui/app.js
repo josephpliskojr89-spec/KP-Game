@@ -156,12 +156,12 @@
     }).join('') +
       '<div class="sn-foot"><div><kbd>1</kbd>–<kbd>5</kbd> sections</div><div><kbd>Space</kbd> advance the week</div><div><kbd>Esc</kbd> close or go back</div></div>';
   }
-  // the pages that run wide on a monitor: the Desk's Today, in two columns, Talent's three pages (v0.12.2, §148) and
-  // Industry's three (v0.12.4, §150).
+  // the pages that run wide on a monitor: the Desk's but Offers (Today, v0.12.0; the rest, v0.12.5, §151), Talent's three
+  // (v0.12.2, §148) and Industry's three (v0.12.4, §150).
   // A page that lays itself out in columns only in some states says so as it renders, by UI.wide: a live group's
   // page, the Groups list and the Studio's planning room (v0.12.3, §149). Every other page reads in one column
   function pageWide() {
-    return !App.view && ((App.tab === 'desk' && subOf('desk') === 'today') || App.tab === 'talent' || App.tab === 'industry');
+    return !App.view && ((App.tab === 'desk' && subOf('desk') !== 'offers') || App.tab === 'talent' || App.tab === 'industry');
   }
   function pageHtml(s) {
     const back = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button><span class="pb-what">' + (App.view ? PUSHED[App.view.type] || '' : '') + '</span></div>';

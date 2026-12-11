@@ -15,6 +15,18 @@
    - the three take the width; no column runs into another or out of the
      page, and the page never scrolls sideways.
 
+   The Desk's other pages (v0.12.5, §151)
+   - the Record stands in two columns under the company and the calendar:
+     the promises and the conversations at the left, the money at the
+     right (the red weeks, the books);
+   - the Building's chairs stand in a grid of two or more to a line, none
+     over another, under the mirror, which runs over the grid;
+   - Content stands in two columns: the official account and its menu at
+     the left, the archive or the personal channels at the right, each
+     under its own head;
+   - Offers, short, reads in one column;
+   - no page scrolls sideways.
+
    Layout cannot be checked in the DOM stub: this is the repo's guard on the
    stylesheet for these pages. It runs every check and names each one that
    fails.
@@ -29,7 +41,7 @@ const ROOT = path.join(__dirname, '..');
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml' };
 const WIDTHS = [1280, 1366, 1440, 1920, 2560];
-const WEEKS = 6;
+const WEEKS = 14;   // the first quarter's books are closed
 const EPS = 1;
 
 let passed = 0;
@@ -127,6 +139,44 @@ async function main() {
   all(feed, c => c.strips !== 0, 'no toggle between the feed and the barricade');
   all(heads, h => Math.abs(h.end) > EPS, 'a post’s week stands at the right end of its head');
   all(heads.filter(h => h.beside != null), h => h.beside < 0 || h.beside > 14, 'and its persona beside its handle');
+
+  // ---- the Desk's other pages ----
+  const record = [], chairs = [], content = [], offers = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await tap('#sidenav [data-nav=desk]');
+    await sub('desk-sub', 'record');
+    record.push(Object.assign({ width }, await twoCols('.record-cols')));
+    over.push({ width, page: 'Record', over: await sideways() });
+    await sub('desk-sub', 'building');
+    chairs.push(Object.assign({ width, wide: await page.evaluate(() => !!document.querySelector('.page.wide')) }, await page.evaluate(() => {
+      const grid = document.querySelector('.chair-grid');
+      if (!grid) return { missing: true };
+      const cards = Array.from(grid.children).map(c => c.getBoundingClientRect());
+      const g = grid.getBoundingClientRect();
+      const mirror = Array.from(document.querySelectorAll('#screen .card')).find(c => /The mirror/.test(c.textContent));
+      const m = mirror ? mirror.getBoundingClientRect() : null;
+      return { n: cards.length, columns: new Set(cards.map(r => Math.round(r.left))).size,
+        overlap: cards.some((a, i) => cards.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+        out: Math.max(...cards.map(r => r.right - g.right)), mirrorOver: m ? m.bottom <= g.top + 1 && m.right >= Math.max(...cards.map(r => r.right)) - 1 : null };
+    })));
+    over.push({ width, page: 'Building', over: await sideways() });
+    await sub('desk-sub', 'content');
+    content.push(Object.assign({ width }, await twoCols('.content-cols')));
+    over.push({ width, page: 'Content', over: await sideways() });
+    await sub('desk-sub', 'offers');
+    offers.push({ width, wide: await page.evaluate(() => !!document.querySelector('.page.wide')) });
+    over.push({ width, page: 'Offers', over: await sideways() });
+  }
+  cols(record, 'the Record');
+  all(record, c => c.left[0] !== 'Promises on the clock' || c.left.indexOf('Conversations') < 0, 'the promises and the conversations at the left');
+  all(record, c => !c.right.some(k => /books/i.test(k)) || c.right.some(k => /Promises|Conversations|Settled/.test(k)), 'the books at the right, and nothing promised or said');
+  all(chairs, c => c.missing || !c.wide || c.n < 2, 'the Building takes the width and its chairs stand in a grid');
+  all(chairs, c => c.columns < 2 || c.overlap || c.out > EPS, 'two or more chairs to a line, none over another, none out of the grid');
+  all(chairs, c => c.mirrorOver === false, 'the mirror runs over the chairs');
+  cols(content, 'Content');
+  all(content, c => c.left[0] !== 'The official account' || !/^(The archive|The personal channels)$/.test(c.right[0] || ''), 'the account and its menu at the left, the archive or the channels at the right, each under its own head');
+  all(offers, o => o.wide, 'Offers reads in one column');
 
   all(over, o => o.over > 0, 'the page never scrolls sideways');
   ok(pageErrors.length === 0, 'no page errors (' + pageErrors.slice(0, 3).join(' | ') + ')');

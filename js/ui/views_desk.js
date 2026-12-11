@@ -432,6 +432,10 @@
     const posted = state.contentPostWeek === state.week;
     html.push('<div class="pad" style="font-size:.74rem;color:var(--ink-dim);margin-top:4px">' +
       'The ' + UI.esc(state.company.short) + ' official account. One upload a week, filmed in-house: the menu only offers what is actually happening in this building — no tour vlog while the van is parked. The archive is an asset; somebody will price it one day.</div>');
+    // on a monitor the page stands in two columns (v0.12.5, §151): the account and its menu at the left, the archive
+    // and the personal channels at the right. These marks cut the list where the parts begin
+    const menuStart = html.length;
+    html.push('<div class="kicker">The official account</div>');
     html.push('<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">' +
       '<span style="font-weight:800">' + UI.esc(state.company.short) + ' official</span>' +
       '<span style="font-size:.76rem;color:var(--ink-dim)">' + (led.posted || 0) + ' upload' + (led.posted === 1 ? '' : 's') +
@@ -468,9 +472,11 @@
         '</div>');
     }
     // the archive
+    const shelfStart = html.length;
     const cat = (state.contentCatalog || []).slice(-8).reverse();
     if (cat.length) {
-      html.push('<div class="pad" style="margin:12px 0 2px;font-size:.74rem;color:var(--ink-dim)">The archive — most recent first.</div>');
+      // each column under its own head (v0.12.5, §151)
+      html.push('<div class="kicker">The archive</div><div class="pad" style="margin:0 0 6px;font-size:.74rem;color:var(--ink-dim)">Most recent first.</div>');
       cat.forEach(v => {
         html.push('<div class="card" style="padding:10px">' +
           '<div style="font-size:.8rem">' + UI.esc(v.line) + '</div>' +
@@ -482,7 +488,7 @@
     // the member channels (v0.10.2 machinery, finally visible)
     const channels = (state.roster || []).map(id => state.people[id])
       .filter(p => p && p.broadcast);
-    html.push('<div class="pad" style="margin:12px 0 2px;font-size:.74rem;color:var(--ink-dim)">The personal channels — their voices, their numbers. The company account shares the building, not the mic.</div>');
+    html.push('<div class="kicker">The personal channels</div><div class="pad" style="margin:0 0 6px;font-size:.74rem;color:var(--ink-dim)">Their voices, their numbers. The company account shares the building, not the mic.</div>');
     if (!channels.length) {
       html.push('<div class="card"><div style="font-size:.76rem;color:var(--ink-dim)">Nobody holds a personal WeCast channel yet. The asks come through the Desk when somebody wants the mic.</div></div>');
     }
@@ -498,7 +504,8 @@
         (p.flags.castChilled && state.week < p.flags.castChilled ? '<span class="chip hot">reprimanded — quiet</span>' : '') +
         '</div></div>');
     });
-    return html.join('');
+    const part = (a, b) => html.slice(a, b).join('');
+    return part(0, menuStart) + '<div class="desk-cols content-cols"><div class="desk-main">' + part(menuStart, shelfStart) + '</div><div class="desk-side">' + part(shelfStart) + '</div></div>';
   }
 
   function renderBuilding(state) {
@@ -523,6 +530,8 @@
     if ((state.scenes || []).some(sc => sc.kind === 'theInterview')) {
       html.push('<div class="card" style="border-color:var(--gold)"><div style="font-size:.78rem;color:var(--gold)">A candidate is in the building — the meeting is waiting on Today.</div></div>');
     }
+    // on a monitor the chairs stand in a grid, two or more to a line (v0.12.5, §151)
+    html.push('<div class="chair-grid">');
     HR.SEATS.forEach(seat => {
       const st = S[seat.id];
       const cooled = state.week - ((state.seatSearchCooldowns || {})[seat.id] || -999) >= HR.searchCooldown;
@@ -584,6 +593,7 @@
           ? '<button class="btn small" data-action="seat-search" data-id="' + seat.id + '">Help wanted · ' + HR.searchCost + '</button>' : '') +
         '</div></div>');
     });
+    html.push('</div>');
     // the roll (v0.11.47, §140; the owner's ruling, §136: 21): everyone who has sat a chair here and gone, kept for
     // good. One tap opens it, the last to go first; the houses this desk ran before follow, each under its name.
     // A line is of this house until the house closes to the desk, whatever the next one is called
@@ -707,6 +717,10 @@
         '<span style="color:var(--gold);font-size:1.1rem">›</span></div>');
     }
     html.push(calendarStrip(state));
+    // on a monitor the record stands in two columns under the company and the calendar (v0.12.5, §151): what was
+    // promised and said at the left, the money (the red weeks, the books, the runway) at the right. These marks cut the
+    // list where the parts begin
+    const topEnd = html.length;
     // the red counter lives beside the books (v0.11.0, §86): one truth —
     // the clamps report what they swallowed, the counter reads the report
     if (KP.redOf) {
@@ -776,6 +790,7 @@
       return WORDS[c.type] || c.type;
     };
     const open = claims.filter(c => !c.resolved);
+    const wordsStart = html.length;
     html.push('<div class="kicker">Promises on the clock</div>');
     if (open.length) {
       open.forEach(c => {
@@ -848,7 +863,10 @@
     } else {
       html.push('<div class="card" style="color:var(--ink-dim);font-style:italic">No conversations on the record yet. The record starts the next time someone is waiting on your answer.</div>');
     }
-    return html.join('');
+    const part = (a, b) => html.slice(a, b).join('');
+    const money = part(topEnd, wordsStart);
+    if (!money) return part(0, topEnd) + part(wordsStart);
+    return part(0, topEnd) + '<div class="desk-cols record-cols"><div class="desk-main">' + part(wordsStart) + '</div><div class="desk-side">' + money + '</div></div>';
   }
 
 })(typeof window !== 'undefined' ? window : globalThis);

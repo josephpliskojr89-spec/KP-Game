@@ -19156,6 +19156,69 @@ lockstep 0.12.4.
 pages (§146).
 
 
+## §151 The Desk's other pages on a monitor (SHIPPED v0.12.5 — the owner's ruling, §146: the screens)
+
+The sixth piece of the move to PC. The Desk's Today went to two columns
+with the frame (§146). Its four other pages were a phone's column in
+the middle of a monitor.
+
+**The Record stands in two columns** under the company's row and the
+calendar. At the left is what was promised and said: the promises on
+the clock, the settled, the greenlights, the annual review and the
+conversations. At the right is the money: the red weeks, the books and
+the runway. On two careers two years in, the promises start 319 px down
+where they started 1,340, under the books. The page is 6,469 and 6,600
+px where it was 6,922 and 7,010: the promises and the conversations are
+the long part, and they still run down the left.
+
+**The Building's chairs stand in a grid**, two to a line at 1440, under
+the mirror, the note on the chairs and any posting, which run over the
+grid. The roll and the closing note run under it. The page is 1,861 and
+1,757 px where it was 2,863 and 2,747.
+
+**Content stands in two columns.** At the left, under a new head, The
+official account: its card, the menu and the locked topics. At the
+right the archive and the personal channels, each under its own head
+now, where each had a line of grey text: "Most recent first." and
+"Their voices, their numbers. The company account shares the building,
+not the mic." stand under the heads. The archive starts 209 px down
+where it started 949 and 1,123, and the page is 1,109 and 1,212 px
+where it was 1,648 and 1,822.
+
+**Offers stays in one column.** It is a short page of cards and reads
+at reading width.
+
+The Desk's pages but Offers run wide by their place (`pageWide`). The
+engine is untouched but for its version.
+
+**Assumptions the owner may overrule.**
+
+- *Words at the left, money at the right.* The promises and the
+  conversations are what the Record is mostly read for and the longer
+  part. The books stand at the right as what stands, as on Today.
+- *Two new heads on Content.* "The official account", and the archive's
+  and the channels' lines turned into heads with their words kept
+  under them.
+
+**Checked.** The battery's suites read the pages' words and needed no
+change. `test/e2e_pages.js` grows to 33 checks, its career fourteen
+weeks in so the first quarter's books are closed: the Record in two
+columns from one line, the promises and the conversations at the left,
+the books at the right and nothing promised or said there; the
+Building wide, its chairs two or more to a line, none over another or
+out of the grid, the mirror over them; Content in two columns, the
+account at the left and the archive or the channels at the right, each
+under its head; Offers in one column; no page scrolling sideways.
+Broken on purpose four ways in scratch copies (the chairs in one
+column, the Record's columns swapped, Offers wide, the account's head
+gone) it failed each by name.
+Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 33 and 33,
+lockstep 0.12.5.
+
+*Left for the last piece.* The pushed pages: results, the company, a
+rival act, a file's other tabs and the builder (§146).
+
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -24027,6 +24090,19 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 20 and
 > 33, lockstep 0.12.4.
 > Rode to main. Next piece: the Desk's other pages on a monitor.
+
+> **0.12.5 — the Desk's other pages on a monitor.** The sixth piece of
+> the move to PC (§146). §151: the Record stands in two columns, what
+> was promised and said at the left and the money at the right; the
+> promises start 319 px down where they started 1,340. The Building's
+> chairs stand two to a line under the mirror: the page is 1,861 px
+> where it was 2,863. Content sets the account and its menu beside the
+> archive and the channels, each column under its own head. Offers
+> stays in one column. The engine is untouched but for its version.
+> The pages test grows to 33; four breaks caught by name.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 33 and
+> 33, lockstep 0.12.5.
+> Rode to main. Next piece: the pushed pages on a monitor.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical
