@@ -19096,6 +19096,66 @@ lockstep 0.12.3.
 other pages (§146).
 
 
+## §150 Industry on a monitor (SHIPPED v0.12.4 — the owner's ruling, §146: the screens)
+
+The fifth piece of the move to PC. Industry's three pages were a phone's
+column in the middle of a monitor, and two of them hid half of
+themselves behind a toggle.
+
+**The Scene stands in two columns** under the sound of the year. The
+other companies are at the left. At the right is where this company
+stands: its own card, the power ranking, the season, festival season,
+the pact, the second capital and the conversation. On two careers two
+years in, the page is 1,721 and 1,799 px where it was 2,616 and 2,696,
+and the other companies start 180 px down where they started 1,201 and
+1,185.
+
+**The Charts stand side by side**: the scene chart at the left and the
+national at the right, each under its own head with its own note. The
+toggle between them is gone (`industry-chart`, `App.industryChart`).
+
+**The Feed stands in two columns**: the storms and the fan feed at the
+left, the barricade at the right under its own head (the fandoms, the
+devoted and the timeline from the barricade). The filter between them
+is gone (`feed-filter`, `App.feedFilter`). The feed's column is
+narrower, so the page is longer: 10,342 and 10,596 px where it was
+9,398 and 9,811. A post's head keeps the handle and the persona
+together and puts the week at the right end; the persona had floated
+in the middle.
+
+Industry's three pages run as wide as Talent's, by their place
+(`pageWide`). The engine is untouched but for its version.
+
+**Assumptions the owner may overrule.**
+
+- *The field at the left.* The other companies are the page's long part
+  and what a manager reads the Scene for. This company's own card
+  stands at the right with its ranking, as the Desk's Today keeps what
+  stands at the right.
+- *No toggles.* A monitor has room for both halves of the Charts and of
+  the Feed, and a toggle hides one. Both are on screen at once.
+
+**Checked.** The walkthrough reads the national chart and the barricade
+where they now stand; the strips test no longer counts the two
+toggles. A new browser test, `test/e2e_pages.js` (20), at 1280, 1366,
+1440, 1920 and 2560 px, a new career six weeks in: each of the three
+pages wide, in two columns from one line, nothing out of its column or
+off the page; the other companies alone at the left, this company at
+the right; the scene chart at the left and the national at the right,
+the national the bigger field, no toggle; the fan feed at the left and
+the barricade with its timeline at the right, no toggle; a post's week
+at the right end of its head and its persona beside its handle; no
+page scrolling sideways. Broken on purpose four ways in scratch copies
+(the charts in one column, the Scene's columns swapped, the week beside
+the persona, Industry not wide) it failed each by name. The test grows
+with the next two pieces.
+Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 20 and 33,
+lockstep 0.12.4.
+
+*Left for the next pieces.* The Desk's other pages; then the pushed
+pages (§146).
+
+
 ## §18 Watch items
 
 Re-checked every soak; either fixed or watched, never silently tolerated.
@@ -23952,6 +24012,21 @@ Re-checked every soak; either fixed or watched, never silently tolerated.
 > lockstep 0.12.3.
 > Rode to main. Next piece: Industry, the pushed pages and the Desk's
 > other pages on a monitor.
+
+> **0.12.4 — Industry on a monitor.** The fifth piece of the move to PC
+> (§146). §150: the Scene stands in two columns under the sound of the
+> year, the other companies at the left and this company's standing at
+> the right; the other companies start 180 px down where they started
+> 1,201. The Charts stand side by side, scene and national, and the
+> Feed sets the fan feed beside the barricade; the two toggles are
+> gone. A post's week stands at the right end of its head. The engine
+> is untouched but for its version.
+> The walkthrough and the strips test brought up. A new browser test
+> for the rest of the pages (20), Industry first; four breaks caught by
+> name.
+> Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26, 28, 34, 20 and
+> 33, lockstep 0.12.4.
+> Rode to main. Next piece: the Desk's other pages on a monitor.
 
 > **Planning — the comeback (§91).** Owner: "something that really
 > defines kpop and it's the comeback… a commercial and critical

@@ -184,10 +184,6 @@ async function main() {
     await tap('#sidenav [data-nav=studio]'); await read('studio');
     await tap('#sidenav [data-nav=industry]');
     seen.industry = await each('#sidenav [data-action=industry-sub]', 'industry');
-    await tap('#sidenav [data-action=industry-sub][data-sub=chart]');
-    await each('[data-action=industry-chart]', 'industry');
-    await tap('#sidenav [data-action=industry-sub][data-sub=feed]');
-    await each('[data-action=feed-filter]', 'industry');
     await tap('#sidenav [data-nav=desk]');
     (await made()).forEach(r => rows.push(r));
   }
@@ -198,7 +194,9 @@ async function main() {
 
   // ---- what was measured ----
   ok(seen.desk === 5 && seen.talent === 3 && seen.dossier === 5 && seen.industry === 3, 'the Desk’s five pages, Talent’s three and Industry’s three were each walked from the sidebar, and a file’s five tabs (' + [seen.desk, seen.talent, seen.dossier, seen.industry].join('/') + ')');
-  ok(distinct >= 4, 'a new career shows four strips of tabs or more inside its pages (' + distinct + ')');
+  // two since the Charts and the Feed set their halves side by side on a monitor (v0.12.4, §150): the strips that
+  // went are no longer measured, and the made-up strips below stand for every count of tabs
+  ok(distinct >= 2, 'a new career shows two strips of tabs or more inside its pages (' + distinct + ': ' + Array.from(new Set(real.map(r => r.labels.replace(/\d+/g, '')))).join(' / ') + ')');
   ok(file.length === WIDTHS.length * 5, 'a file’s strip was measured on each of its tabs at every width (' + file.length + ')');
   ok(synth.length === WIDTHS.length * 12, 'the twelve made-up strips were measured at every width (' + synth.length + ')');
   ok(deskSides.length === WIDTHS.length * COUNTS.length * 5, 'the sidebar was read on each of the Desk’s pages with each count at every width (' + deskSides.length + ')');

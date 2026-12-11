@@ -392,6 +392,9 @@ button.rh:hover, .rh.on { color: var(--ink); }
 .group-after { margin-top: 16px; }
 .group-card .g-name { font-size: 2.2rem; overflow-wrap: anywhere; }
 .group-card .g-line { font-size: .76rem; color: var(--ink-dim); line-height: 1.45; margin-top: 6px; }
+/* Industry on a monitor (v0.12.4, §150): the two charts side by side */
+.chart-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-items: start; }
+.chart-col > .kicker:first-child, .scene-cols .desk-main > .kicker:first-child { margin-top: 10px; }
 /* the Studio's planning room: the demos on the left; the picked record's plan, the commission and the touring desk on the right */
 .studio-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
 .st-pick > .kicker:first-child, .st-plan > .kicker:first-child { margin-top: 10px; }
@@ -535,7 +538,8 @@ button.rh:hover, .rh.on { color: var(--ink); }
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
   padding: 12px 14px; margin: 0 14px 10px;
 }
-.fp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fp-head { display: flex; align-items: baseline; gap: 8px; }
+.fp-head .fp-week { margin-left: auto; }
 .fp-handle { font-weight: 800; font-size: .78rem; color: var(--cyan); letter-spacing: .02em; }
 .fp-week { font-size: .62rem; color: var(--ink-faint); }
 .fp-text { font-size: .88rem; line-height: 1.5; margin-top: 6px; }

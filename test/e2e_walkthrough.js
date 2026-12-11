@@ -522,14 +522,12 @@ async function main() {
 
   await tap('[data-action=industry-sub][data-sub=chart]');
   await page.waitForSelector('.chart-row');
-  ok(await page.$$eval('.chart-row', els => els.length) >= 2, 'the scene chart has entries');
-  ok(await page.$('.chart-row.mine') !== null, 'our release is on the chart, marked as ours');
+  ok(await page.$$eval('.chart-col.scene .chart-row', els => els.length) >= 2, 'the scene chart has entries');
+  ok(await page.$('.chart-col.scene .chart-row.mine') !== null, 'our release is on the chart, marked as ours');
 
-  // --- the national board (v0.5.0): the wider world, viewable ---
-  await tap('[data-action=industry-chart][data-chart=national]');
-  await page.waitForSelector('.chart-row');
-  ok(await page.$$eval('.chart-row', els => els.length) >= 8, 'the national chart is a bigger field');
-  const natText = await page.textContent('#screen');
+  // --- the national board (v0.5.0): the wider world, viewable; beside the scene's on a monitor (v0.12.4, §150) ---
+  ok(await page.$$eval('.chart-col.national .chart-row', els => els.length) >= 8, 'the national chart is a bigger field');
+  const natText = await page.textContent('.chart-col.national');
   ok(/The national chart/.test(natText), 'the national board announces itself');
   ok(/titans/.test(natText), 'and explains what it is');
 
@@ -547,11 +545,8 @@ async function main() {
   });
   await tap('[data-action=industry-sub][data-sub=feed]');
   await page.waitForSelector('.disc-card');
-  // the one desk (v0.10.41, §89 D15): the fandom is a filter on the feed
-  await tap('[data-action=feed-filter][data-filter=fandom]');
-  ok(/From the barricade/.test(await page.textContent('#screen')), 'the barricade filter shows the fandom’s timeline');
-  await tap('[data-action=feed-filter][data-filter=all]');
-  await page.waitForSelector('.disc-card');
+  // the one desk (v0.10.41, §89 D15): the fandom's timeline stands beside the feed on a monitor (v0.12.4, §150)
+  ok(/From the barricade/.test(await page.textContent('.feed-cols .desk-side')), 'the barricade stands beside the feed with the fandom’s timeline');
   // another storm may already be live and render first — read them all
   const trending = await page.$$eval('.disc-card', els => els.map(e => e.textContent).join('\n'));
   ok(/STYLING DISCOURSE/.test(trending), 'the storm announces its kind');

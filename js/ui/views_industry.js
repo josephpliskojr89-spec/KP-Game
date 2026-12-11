@@ -6,15 +6,14 @@
   const KP = root.KP = root.KP || {};
   const UI = KP.UI;
 
-  UI.renderIndustry = function (state, sub, chartWhich) {
+  UI.renderIndustry = function (state, sub) {
     sub = sub || 'scene';
-    // the fandom is a filter on the feed now (v0.10.41, §89 D15)
-    const fandom = sub === 'fandom' || !!(KP.App && KP.App.feedFilter === 'fandom');
+    // the fandom was a filter on the feed (v0.10.41, §89 D15); on a monitor it stands beside it (v0.12.4, §150)
     if (sub === 'fandom') sub = 'feed';
     const html = [];
     // the pages of Industry are in the sidebar (v0.12.0, §146)
-    if (sub === 'chart') html.push(renderChart(state, chartWhich));
-    else if (sub === 'feed') html.push(renderFeed(state, fandom));
+    if (sub === 'chart') html.push(renderCharts(state));
+    else if (sub === 'feed') html.push(renderFeed(state));
     else html.push(renderScene(state));
     return html.join('');
   };
@@ -23,7 +22,7 @@
   // a sense of community"): the adopted accounts, and the home-crowd
   // slice of the timeline (our devoted regulars + the stans)
   function renderFandom(state) {
-    const html = [];
+    const html = ['<div class="kicker">The barricade</div>'];
     const groups = KP.groups(state).filter(g => g.debuted);
     groups.forEach(g => {
       if (g.fandom) {
@@ -76,6 +75,9 @@
         '<span style="color:var(--ink-dim)"> · ' + (t.years > 1 ? t.years + ' years running' : 'named this January') +
         ' · a record in the lane rides the wind; a record against it has to be the argument</span></div>');
     }
+    // on a monitor the scene stands in two columns under the sound of the year (v0.12.4, §150): the other companies at
+    // the left, where this company stands at the right. These marks cut the list where the parts begin
+    const topEnd = html.length;
     html.push('<div class="kicker">Your company</div>');
     html.push('<div class="card rival-card">' +
       '<div class="rv-name">' + UI.esc(state.company.name) + '</div>' +
@@ -222,6 +224,7 @@
       html.push('<div class="card">' + UI.narrativeLines(state, conversation) + '</div>');
     }
 
+    const othersStart = html.length;
     html.push('<div class="kicker">The other companies</div>');
     (state.rivals || []).forEach(r => {
       const interested = Object.keys(r.interest || {}).length;
@@ -285,24 +288,27 @@
         '</div></div>');
     });
 
-    return html.join('');   // "The wire" went (§89 C): the inbox is the inbox
+    // "The wire" went (§89 C): the inbox is the inbox
+    const part = (a, b) => html.slice(a, b).join('');
+    return part(0, topEnd) + '<div class="desk-cols scene-cols"><div class="desk-main">' + part(othersStart) + '</div><div class="desk-side">' + part(topEnd, othersStart) + '</div></div>';
   }
 
   // ---- Chart -----------------------------------------------------------
+  // on a monitor the two charts stand side by side, the scene's at the left (v0.12.4, §150); the toggle between them went
+  function renderCharts(state) {
+    return '<div class="chart-cols"><div class="chart-col scene">' + renderChart(state, 'scene') + '</div>' +
+      '<div class="chart-col national">' + renderChart(state, 'national') + '</div></div>';
+  }
   function renderChart(state, which) {
     const html = [];
     const national = which === 'national';
-    html.push('<div class="pad" style="margin-top:2px"><div class="seg">' +
-      '<button class="' + (!national ? 'on' : '') + '" data-action="industry-chart" data-chart="scene">Scene</button>' +
-      '<button class="' + (national ? 'on' : '') + '" data-action="industry-chart" data-chart="national">National</button>' +
-      '</div></div>');
     const entries = national
       ? KP.nationalPositions(state).slice(0, KP.C.NATIONAL.showTop)
       : KP.chartPositions(state).slice(0, KP.C.CHART.showTop);
     html.push('<div class="kicker">' + (national ? 'The national chart' : 'The scene chart') +
       ' · ' + UI.esc(KP.weekLabel(state.week).text) + '</div>');
     if (!entries.length) {
-      html.push('<div class="card" style="color:var(--ink-dim);font-size:.85rem">A quiet week on the charts. Someone will fix that — the only question is whose logo is on the album.</div>');
+      html.push('<div class="card" style="color:var(--ink-dim);font-size:.85rem">A quiet week on the ' + (national ? 'national chart' : 'charts') + '. Someone will fix that — the only question is whose logo is on the album.</div>');
       return html.join('');
     }
     html.push('<div class="card" style="padding:6px 0">');
@@ -433,14 +439,10 @@
     legal: 'Legal threat', meme: 'Lean into the meme', livestream: 'Member livestream' };
   const PERSONA_LABELS = { fan: 'fan', stan: 'stan', casual: 'casual', anti: 'anti', press: 'press' };
 
-  function renderFeed(state, fandom) {
+  // on a monitor the feed stands in two columns (v0.12.4, §150): the storms and everyone at the left, the barricade (the
+  // adopted accounts and the stan register, the old Fandom tab, then a filter, §89 D15) at the right
+  function renderFeed(state) {
     const html = [];
-    // the filter (v0.10.41, §89 D15): everyone, or the barricade — the
-    // adopted accounts and the stan register, the old Fandom tab
-    html.push('<div class="pad" style="margin-top:4px"><div class="seg">' +
-      '<button class="' + (!fandom ? 'on' : '') + '" data-action="feed-filter" data-filter="all">Everyone</button>' +
-      '<button class="' + (fandom ? 'on' : '') + '" data-action="feed-filter" data-filter="fandom">The barricade</button>' +
-      '</div></div>');
 
     // trending storms first (v0.6.2) — the interactive part
     const live = KP.liveDiscourses(state);
@@ -463,12 +465,10 @@
       });
     }
 
-    if (fandom) { html.push(renderFandom(state)); return html.join(''); }
     html.push('<div class="kicker">The fan feed</div>');
     const posts = state.feed || [];
     if (!posts.length) {
       html.push('<div class="card" style="color:var(--ink-dim);font-size:.85rem">The forums are quiet. Debut someone and they will never be quiet again.</div>');
-      return html.join('');
     }
     posts.forEach(p => {
       html.push('<div class="feed-post">' +
@@ -480,7 +480,7 @@
         '<div class="fp-likes">♥ ' + formatLikes(p.likes) + '</div>' +
         '</div>');
     });
-    return html.join('');
+    return '<div class="desk-cols feed-cols"><div class="desk-main">' + html.join('') + '</div><div class="desk-side">' + renderFandom(state) + '</div></div>';
   }
   function formatLikes(n) {
     n = n || 0;

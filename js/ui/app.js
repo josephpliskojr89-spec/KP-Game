@@ -14,7 +14,6 @@
     deskSub: 'today',
     dossierTab: 'profile',
     industrySub: 'scene',
-    industryChart: 'scene',
     view: null,          // pushed view: {type:'dossier'|'builder'|'results', id}
     builderDraft: null,
     studioDraft: { songId: null, conceptId: null, promo: 'standard', week: null,
@@ -70,7 +69,7 @@
     // resets to the top"): a re-render of the SAME view keeps your
     // place; only real navigation starts at the top
     const viewSig = [App.tab, App.view && App.view.type, App.view && App.view.id,
-      App.deskSub, App.talentSub, App.industrySub, App.industryChart,
+      App.deskSub, App.talentSub, App.industrySub,
       App.dossierTab].join('|');
     const viewScroll = window.scrollY;
 
@@ -157,11 +156,12 @@
     }).join('') +
       '<div class="sn-foot"><div><kbd>1</kbd>–<kbd>5</kbd> sections</div><div><kbd>Space</kbd> advance the week</div><div><kbd>Esc</kbd> close or go back</div></div>';
   }
-  // the pages that run wide on a monitor: the Desk's Today, in two columns, and Talent's three pages (v0.12.2, §148).
+  // the pages that run wide on a monitor: the Desk's Today, in two columns, Talent's three pages (v0.12.2, §148) and
+  // Industry's three (v0.12.4, §150).
   // A page that lays itself out in columns only in some states says so as it renders, by UI.wide: a live group's
   // page, the Groups list and the Studio's planning room (v0.12.3, §149). Every other page reads in one column
   function pageWide() {
-    return !App.view && ((App.tab === 'desk' && subOf('desk') === 'today') || App.tab === 'talent');
+    return !App.view && ((App.tab === 'desk' && subOf('desk') === 'today') || App.tab === 'talent' || App.tab === 'industry');
   }
   function pageHtml(s) {
     const back = '<div class="pushbar"><button class="btn" data-action="back">‹ Back</button><span class="pb-what">' + (App.view ? PUSHED[App.view.type] || '' : '') + '</span></div>';
@@ -181,7 +181,7 @@
     if (App.tab === 'talent') return head + UI.renderTalent(s, App.talentSub);
     if (App.tab === 'groups') return head + UI.renderGroups(s);
     if (App.tab === 'studio') return head + UI.renderStudio(s, App.studioDraft);
-    if (App.tab === 'industry') return head + UI.renderIndustry(s, App.industrySub, App.industryChart);
+    if (App.tab === 'industry') return head + UI.renderIndustry(s, App.industrySub);
     return head + UI.renderDesk(s, App.deskSub);
   }
   // a page of a section, from the sidebar or a pointer in a page: the section opens on it. Within the section the
@@ -369,7 +369,6 @@
       case 'settled-toggle': App.settledOpen = !App.settledOpen; App.render(); break;   // every settled promise (v0.11.49, §142)
       case 'dossier-tab': App.dossierTab = t.dataset.tab; App.render(); break;
       case 'industry-sub': openPage('industry', 'industrySub', t.dataset.sub); break;
-      case 'industry-chart': App.industryChart = t.dataset.chart; App.render(); break;
       // the one desk (v0.10.41, §89 D14–15): a pointer from a push-view to
       // a tab's sub-page, the feed's barricade filter, the locked-topics fold
       case 'go-tab': {
@@ -379,7 +378,6 @@
         go(t.dataset.tab);
         break;
       }
-      case 'feed-filter': App.feedFilter = t.dataset.filter; App.industrySub = 'feed'; App.render(); break;
       case 'content-locked-toggle': App.contentShowLocked = !App.contentShowLocked; App.render(); break;
       case 'discourse-respond': {
         const r = KP.respondDiscourse(s, t.dataset.id, t.dataset.move);
