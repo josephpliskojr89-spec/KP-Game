@@ -89,6 +89,9 @@ function start() {
 
   // the page asks for nothing: no camera, no notifications, no location
   session.defaultSession.setPermissionRequestHandler((wc, permission, done) => done(false));
+  // and the app calls nobody: no spell-check dictionaries fetched from the web
+  session.defaultSession.setSpellCheckerEnabled(false);
+  session.defaultSession.setSpellCheckerLanguages([]);
 
   ipcMain.on('store:get', (e, key) => { e.returnValue = fromGame(e) ? store.get(key) : null; });
   ipcMain.on('store:set', (e, key, value) => { e.returnValue = fromGame(e) ? store.set(key, value) : false; });

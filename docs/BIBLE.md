@@ -18915,6 +18915,18 @@ out. It passes on the development app and on the Linux build made here
 (31; the staging check is the development app's alone).
 Battery 158/158, soak 40 clean, e2e 137, 28, 41, 26 and 32, lockstep 0.12.1.
 
+*Found on the first builds.* Linux built and passed on GitHub,
+sandbox and all. The Mac and Windows builds were made, then failed one
+check: the machines that build them have screens of 1024 by 768,
+narrower than the game's least, so a window left at 1500 wide opened
+again at 1280. The app was right and the test was not: it now leaves
+the window at a size the screen can hold where there is one, checks
+the app kept that size, and on a screen too small for any expects the
+least. Seen in this environment's network log on the way: Electron
+fetched spell-check dictionaries from the web as it started. The app
+now turns the spell checker off for the whole session and calls
+nobody. e2e_desktop 33.
+
 *Left for the next pieces.* The Talent screens, Groups and the Studio,
 and Industry with the pushed pages, laid out for a monitor (§146).
 

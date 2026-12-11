@@ -241,6 +241,8 @@ const toasts = D => { const list = []; D.UI.toast = (m, bad) => list.push([m, !!
   t.ok(/const file = resolveGameFile\(ROOT, request\.url\);\n  if \(!file\) return new Response\('not found', \{ status: 404 \}\);/.test(main), 'every address goes through the check');
   t.ok((main.match(/fromGame\(e\)/g) || []).length === 5, 'every store call is answered only for the game\'s own page');
   t.ok(/input\.key === 'F11'/.test(main), 'F11 toggles full screen');
+  // found on the first run (v0.12.1): Electron fetched spell-check dictionaries from the web as it started
+  t.ok(/setSpellCheckerEnabled\(false\)/.test(main) && /setSpellCheckerLanguages\(\[\]\)/.test(main) && /spellcheck: false/.test(main), 'the app calls nobody: no spell-check dictionaries are fetched');
   t.ok(/exposeInMainWorld\('kpDesktop'/.test(pre) && (pre.match(/exposeInMainWorld/g) || []).length === 1, 'the preload hands the page kpDesktop and nothing else');
   t.eq(pkg.version, KP.C.VERSION, 'the app carries the game\'s version');
   t.ok(pkg.build.files.includes('game/**/*') && pkg.build.files.includes('serve.js') && pkg.build.files.includes('store.js'), 'the app packs the game, its store and its address check');

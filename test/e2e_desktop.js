@@ -179,8 +179,9 @@ async function main() {
   ok(quit === 0, 'a second copy of the app does not open (' + quit + ')');
   ok(app.windows().length === 1, 'and the first keeps its one window');
 
-  // the size it is left at
-  await bw(app, w => w.setSize(1500, 950));
+  // the size it is left at: one the screen can hold, where the screen can hold one bigger than the least
+  // (a build machine's screen can be narrower than 1280, and a Mac keeps a new window within its screen)
+  await bw(app, (w, a) => w.setSize(a[0], a[1]), [Math.min(1500, Math.max(1280, screenSize[0])), Math.min(950, Math.max(720, screenSize[1]))]);
   await win.waitForTimeout(600);
   const left = await bw(app, w => w.getSize());
   ok(errors.length === 0, 'no page errors in the first run (' + errors.slice(0, 3).join(' | ') + ')');
@@ -197,7 +198,13 @@ async function main() {
     ok(back === week, 'and continues it on its week (' + back + ')');
   }
   const again = await bw(app, w => w.getSize());
-  ok(again[0] === left[0] && again[1] === left[1], 'and opens at the size it was left (' + again.join(' × ') + ' for ' + left.join(' × ') + ')');
+  const kept = (() => { try { return JSON.parse(fs.readFileSync(path.join(data, 'window.json'), 'utf8')); } catch (e) { return {}; } })();
+  ok(kept.width === left[0] && kept.height === left[1], 'the app keeps the size it was left at (' + kept.width + ' × ' + kept.height + ' for ' + left.join(' × ') + ')');
+  if (left[0] <= screenSize[0] && left[1] <= screenSize[1]) {
+    ok(again[0] === left[0] && again[1] === left[1], 'and opens at it (' + again.join(' × ') + ' for ' + left.join(' × ') + ')');
+  } else {
+    ok(again[0] >= 1280 && again[1] >= 720, 'and on a screen too small to hold it, opens as near it as the screen allows, never under 1280 by 720 (' + again.join(' × ') + ' on ' + screenSize.join(' × ') + ')');
+  }
 
   // ---- walking out ----
   await win.click('.tb-menu');
